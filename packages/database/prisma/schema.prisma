@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FeatureAccessMode {
+  FREE
+  PRO_ONLY
+  TEMPORARILY_FREE
+  DISABLED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+model User {
+  id              String         @id @default(cuid())
+  telegramId      String         @unique
+  username        String?
+  displayName     String
+  isBanned        Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  subscriptions   Subscription[]
+  auditEvents     AdminAuditLog[] @relation("AuditTarget")
+}
+
+model FeatureAccess {
+  id          String            @id @default(cuid())
+  featureKey  String            @unique
+  title       String
+  mode        FeatureAccessMode @default(FREE)
+  freeUntil   DateTime?
+  updatedAt   DateTime          @updatedAt
+}
+
+model Subscription {
+  id          String             @id @default(cuid())
+  userId      String
+  planName    String             @default("PRO")
+  status      SubscriptionStatus @default(ACTIVE)
+  startsAt    DateTime           @default(now())
+  endsAt      DateTime?
+  grantedBy   String?
+  note        String?
+  createdAt   DateTime           @default(now())
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, status, endsAt])
+}
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminId     String
+  targetUserId String?
+  action      String
+  details     Json?
+  createdAt   DateTime @default(now())
+  targetUser  User?    @relation("AuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+  @@index([targetUserId, createdAt])
+}
