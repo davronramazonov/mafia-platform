@@ -6,7 +6,9 @@
   "scripts": {
     "dev:api": "npm run dev -w @mafia/api",
     "dev:web": "npm run dev -w @mafia/web",
-    "dev:bot": "npm run dev -w @mafia/bot"
+    "dev:bot": "npm run dev -w @mafia/bot",
+    "dev:admin": "npm run dev -w @mafia/admin",
+    "build": "npm run build --workspaces --if-present"
   },
   "engines": { "node": ">=20" }
 }
