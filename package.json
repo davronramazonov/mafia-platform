@@ -1,0 +1,12 @@
+{
+  "name": "mafia-platform",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:api": "npm run dev -w @mafia/api",
+    "dev:web": "npm run dev -w @mafia/web",
+    "dev:bot": "npm run dev -w @mafia/bot"
+  },
+  "engines": { "node": ">=20" }
+}
