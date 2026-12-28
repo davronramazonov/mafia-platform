@@ -1,9 +1,12 @@
 import Fastify from 'fastify';
+import cors from '@fastify/cors';
 import { registerRoutes } from './routes.js';
 
 const app = Fastify({ logger: true });
 const port = Number(process.env.API_PORT ?? 3000);
 const host = process.env.API_HOST ?? '0.0.0.0';
+
+await app.register(cors, { origin: true });
 
 app.get('/health', async () => ({ status: 'ok', service: 'mafia-api' }));
 app.get('/ready', async () => ({ status: 'ready' }));
