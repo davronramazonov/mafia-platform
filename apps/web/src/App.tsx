@@ -3,7 +3,7 @@ import { Users, Trophy, Crown, Plus, Swords, RefreshCw } from 'lucide-react';
 
 const API=import.meta.env.VITE_API_URL??'http://localhost:3000';
 type Room={id:string;title:string;visibility:string;status:string;playerCount:number;maxPlayers:number;hostId:string};
-type Tab='home'|'rooms'|'profile'|'leaderboard'|'pro';
+type Tab='home'|'rooms'|'profile'|'leaderboard'|'pro'|'game';
 export default function App(){
  const [tab,setTab]=useState<Tab>('home');const [rooms,setRooms]=useState<Room[]>([]);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);const [gameId,setGameId]=useState('');const [game,setGame]=useState<any>(null);const [wallet,setWallet]=useState(100);
  const userId='u_demo';
@@ -13,7 +13,7 @@ export default function App(){
  async function act(path:string,body?:any){setBusy(true);setMessage('');try{const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(d.message??d.error??'Xatolik');return d;}catch(e){setMessage(e instanceof Error?e.message:'Server xatosi');return null;}finally{setBusy(false);}}
  async function createRoom(){const title=window.prompt('Xona nomi','Mening Mafia xonam');if(!title)return;const d=await act('/api/v1/rooms',{title,visibility:'PUBLIC',maxPlayers:10,userId});if(d){setMessage('Xona yaratildi');await loadRooms();setTab('rooms');}}
  async function joinRoom(room:Room){const d=await act('/api/v1/rooms/'+room.id+'/join',{userId});if(d){setMessage('Xonaga qo‘shildingiz');await loadRooms();}}
- async function startGame(room:Room){const d=await act('/api/v1/rooms/'+room.id+'/start',{userId});if(d){setGameId(d.id);setGame(d);setTab('game' as Tab);}}
+ async function startGame(room:Room){const d=await act('/api/v1/rooms/'+room.id+'/start',{userId});if(d){setGameId(d.id);setGame(d);setTab('game');}}
  async function refreshGame(){if(!gameId)return;const d=await act('/api/v1/games/'+gameId);if(d)setGame(d);}
  const nav=(next:Tab,label:string)=><button className={tab===next?'selected':''} onClick={()=>setTab(next)}>{label}</button>;
  return <main className="shell">
