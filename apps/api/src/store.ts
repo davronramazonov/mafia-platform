@@ -36,3 +36,11 @@ export const rooms: DemoRoom[] = [
 ];
 export const audit: Array<{ id: string; adminId: string; target: string; action: string; at: string }> = [];
 export const hasPro = (user: DemoUser) => user.isPro && (!user.proUntil || new Date(user.proUntil).getTime() > Date.now());
+
+export interface DemoGame { id:string; roomId:string; phase:'LOBBY'|'NIGHT'|'DAY'|'VOTING'|'FINISHED'; day:number; players:Array<{userId:string;role:string;alive:boolean}>; votes:Record<string,string>; winner:string|null; log:string[]; }
+export const games:DemoGame[]=[];
+export const friendships:Array<{from:string;to:string;status:'PENDING'|'ACCEPTED'}>=[];
+export const reports:Array<{id:string;from:string;target:string;reason:string;status:'OPEN'|'RESOLVED'}>=[];
+export const wallets:Record<string,number>={u_demo:100,u_pro:500};
+export const giftCatalog=[{id:'rose',title:'Atirgul',price:10},{id:'crown',title:'Toj',price:100}];
+export const transactions:Array<{id:string;userId:string;kind:string;amount:number;createdAt:string}>=[];
