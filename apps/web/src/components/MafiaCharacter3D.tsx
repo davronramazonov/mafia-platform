@@ -24,7 +24,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     scene.fog = new THREE.FogExp2(0x090b12, 0.045);
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-    camera.position.set(0, 1.55, compact ? 7.1 : 6.2);
+    camera.position.set(0, 1.62, compact ? 7.8 : 7.35);
     camera.lookAt(0, compact ? 1.65 : 1.48, 0);
 
     const renderer = new THREE.WebGLRenderer({
@@ -34,6 +34,12 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(Math.max(root.clientWidth, 1), Math.max(root.clientHeight, 1));
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.inset = '0';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.pointerEvents = 'none';
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -220,7 +226,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
         const center = bounds.getCenter(new THREE.Vector3());
-        const targetHeight = compact ? 3.05 : 3.55;
+        const targetHeight = compact ? 2.9 : 3.15;
         const scale = targetHeight / Math.max(size.y, 0.001);
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, 0.16 - bounds.min.y * scale, -center.z * scale);
