@@ -9,8 +9,7 @@
   },
   "dependencies": {
     "fastify": "^5.2.1",
-    "@fastify/cors": "^10.0.2",
-    "@mafia/game-engine": "0.1.0"
+    "@fastify/cors": "^10.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
