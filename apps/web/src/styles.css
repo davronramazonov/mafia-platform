@@ -186,3 +186,31 @@ html{scroll-behavior:smooth}
   .rooms-block,.create-room-panel,.active-block{padding:13px;border-radius:17px}
 }
 @media(prefers-reduced-motion:reduce){.shortcut span{animation:none}}
+
+
+/* Real icon system and photographic 3D character framing */
+.shortcut span{font-size:inherit}
+.shortcut span svg{width:23px;height:23px;stroke-width:1.7;color:#e5c17e}
+.shortcut:hover span svg{filter:drop-shadow(0 0 7px #c69b5877)}
+.avatar-stack i svg{width:14px;height:14px}
+.mini-avatars{display:flex;align-items:center;gap:4px}
+.mini-avatars i{display:grid;place-items:center;width:25px;height:25px;border:1px solid #52617d;border-radius:50%;background:#29354b;color:#d8e0ee;font-style:normal}
+.mini-avatars i svg{width:14px;height:14px}
+.rank-crest svg{width:32px;height:32px;stroke-width:1.55;color:#f1d18e}
+.rank-meta svg{width:12px;height:12px}
+.rank-score span{display:inline-flex;align-items:center;gap:4px}
+.rank-score span svg{width:13px;height:13px}
+.rating-tabs button{display:flex;align-items:center;justify-content:center;gap:7px}
+.rating-tabs button svg{width:16px;height:16px}
+.instruction-card h2{display:flex;align-items:center;gap:9px}
+.instruction-card h2 svg{width:19px;height:19px;color:#c7a76c}
+.player-avatar-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #465575;border-radius:50%;background:linear-gradient(145deg,#35435d,#192235);color:#dce5f5}
+.player-avatar-icon svg{width:23px;height:23px;stroke-width:1.5}
+.player-grid button{gap:8px}
+.phase-pill{display:inline-flex;align-items:center;gap:6px}
+.stars{display:flex;justify-content:center;gap:24px}
+.stars svg{width:10px;height:10px;color:#b9c9f4}
+.moon-art svg,.cloud-art svg{width:44px;height:44px;stroke-width:1.2}
+.mafia-3d-compact{width:150px;height:180px;min-height:180px;filter:drop-shadow(0 14px 25px #0009)}
+.mafia-3d[data-model-state="unavailable"]::after{content:"3D model yuklanmadi";position:absolute;inset:auto 0 8px;text-align:center;color:#9da7bc;font-size:9px}
+@media(max-width:520px){.shortcut span svg{width:21px;height:21px}.mini-avatars i{width:22px;height:22px}}
