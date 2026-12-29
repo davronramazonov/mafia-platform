@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import MafiaCharacter3D from './components/MafiaCharacter3D';
+import RoleCharacterGallery from './components/RoleCharacterGallery';
 import {ArrowLeft,ArrowRight,Check,Clock3,Eye,Menu,Moon,Plus,QrCode,Shield,Swords,Trophy,Users,Volume2,VolumeX,X,Sun,ClipboardList,Medal,Landmark,UserRound,Crown,Flame,Orbit,Bird,Search,Star,Skull} from 'lucide-react';
 const API=import.meta.env.VITE_API_URL as string|undefined;
 type Screen='home'|'lobby'|'rating'|'night'|'detective';
@@ -32,6 +33,7 @@ export default function App(){
  </section>
  <div className="home-divider"><span>STRATEGIYA</span><i/><span>ISHONCH</span><i/><span>XRONIKA</span><i/><span>SIR</span></div>
  <section className="home-intro"><div><span className="home-section-kicker">WELCOME TO THE UNDERWORLD</span><h2>Bu yerda har bir<br/><em>qaror iz qoldiradi.</em></h2></div><p>Oddiy chat emas. Bu — psixologiya, kuzatuv, ittifoq va xiyonatga asoslangan ko‘p o‘yinchili mafiya tajribasi.</p></section>
+ <RoleCharacterGallery/>
  <section className="home-feature-grid">
   <article><span>01</span><Shield/><h3>Yashirin rollar</h3><p>Kim do‘st, kim dushman? Har bir o‘yin o‘z sirini yashiradi.</p></article>
   <article><span>02</span><Users/><h3>Jonli uchrashuv</h3><p>6 dan 20 tagacha o‘yinchi bitta shahar taqdiri uchun kurashadi.</p></article>
