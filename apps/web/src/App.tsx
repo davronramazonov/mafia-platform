@@ -1,6 +1,6 @@
 import {useState} from 'react';
-const API=import.meta.env.VITE_API_URL as string|undefined;
 import {ArrowLeft,ArrowRight,Bell,Check,Clock3,Eye,Menu,Moon,Plus,QrCode,Shield,Swords,Trophy,Users,Volume2,VolumeX,X} from 'lucide-react';
+const API=import.meta.env.VITE_API_URL as string|undefined;
 type Screen='lobby'|'rating'|'night'|'detective';
 const rooms=[{name:'Zangori xona',count:4,host:'Turgunpolatov',avatars:['🧔🏻','🕵🏻','👩🏻‍🦱']},{name:'Yashirin shahar',count:5,host:'Саида',avatars:['👨🏽','👩🏻','🧑🏻‍🦱','🧔🏻']},{name:'Pro xona',count:2,host:'Lyssara',avatars:['🕶️','👩🏼'],pro:true}];
 const players=['Sanjarbek','Qassob','Рассул','DILBAR','ZOXAA','Muha...','KOMI...','bibi','Shokir...','beaka','Isli','Tilio','Aliyev','Сардор'];
