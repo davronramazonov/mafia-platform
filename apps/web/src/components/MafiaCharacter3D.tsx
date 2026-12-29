@@ -28,11 +28,20 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     camera.position.set(0, 1.58, compact ? 5.9 : 5.55);
     camera.lookAt(0, compact ? 1.55 : 1.48, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (error) {
+      // Some Telegram/older mobile WebViews block WebGL entirely.
+      console.error('WebGL is unavailable for the 3D character:', error);
+      root.dataset.modelState = 'webgl-unavailable';
+      root.innerHTML = '<div class="mafia-webgl-fallback" aria-hidden="true"><div class="mafia-webgl-halo"></div><div class="mafia-webgl-head"><i></i></div><div class="mafia-webgl-body"><b></b><i></i></div></div>';
+      return () => { root.innerHTML = ''; };
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
     renderer.setSize(Math.max(root.clientWidth, 1), Math.max(root.clientHeight, 1));
