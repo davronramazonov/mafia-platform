@@ -1,5 +1,3 @@
-import type { RoomSummary } from '@mafia/shared';
-
 export interface ExpertRoomSettings {
   enabled: boolean;
   mafiaCount?: number;
@@ -20,7 +18,8 @@ export interface FeatureSetting {
   mode: 'FREE' | 'PRO_ONLY' | 'TEMPORARILY_FREE' | 'DISABLED';
   freeUntil: string | null;
 }
-export interface DemoRoom extends RoomSummary {
+export interface DemoRoom {
+  id:string; title:string; visibility:'PUBLIC'|'PRIVATE'|'PASSWORD'; status:'WAITING'|'IN_PROGRESS'|'FINISHED'; playerCount:number; maxPlayers:number;
   hostId: string;
   password?: string;
   players: string[];
