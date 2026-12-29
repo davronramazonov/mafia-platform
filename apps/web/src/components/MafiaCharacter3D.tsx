@@ -23,9 +23,10 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x090b12, 0.045);
 
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-    camera.position.set(0, 1.62, compact ? 7.8 : 7.35);
-    camera.lookAt(0, compact ? 1.65 : 1.48, 0);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
+    // Keep the full character large enough to read on narrow mobile screens.
+    camera.position.set(0, 1.58, compact ? 5.9 : 5.55);
+    camera.lookAt(0, compact ? 1.55 : 1.48, 0);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -33,6 +34,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(Math.max(root.clientWidth, 1), Math.max(root.clientHeight, 1));
     renderer.domElement.style.position = 'absolute';
     renderer.domElement.style.inset = '0';
@@ -265,8 +267,10 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
     };
-    const observer = new ResizeObserver(resize);
-    observer.observe(root);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : undefined;
+    observer?.observe(root);
+    // Some mobile browsers report a zero-sized parent during the first layout pass.
+    requestAnimationFrame(resize);
 
     const animate = () => {
       frame = requestAnimationFrame(animate);
@@ -284,7 +288,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      observer?.disconnect();
       mixer?.stopAllAction();
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
