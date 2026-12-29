@@ -35,7 +35,7 @@ export async function registerRoutes(app:FastifyInstance){
   if(!actor?.alive||(!isPass&&(!target?.alive||actor.userId===target?.userId)))return reply.code(400).send({error:'INVALID_PLAYER'});
   if(g.nightActions[actor.userId])return reply.code(409).send({error:'ACTION_ALREADY_SUBMITTED'});
   const role=actor.role;let kind='';
-  if(role==='MAFIA'||role==='DON'){if(target.role==='MAFIA'||target.role==='DON')return reply.code(400).send({error:'INVALID_TARGET'});kind='KILL';}
+  if(role==='MAFIA'||role==='DON'){if(target!.role==='MAFIA'||target!.role==='DON')return reply.code(400).send({error:'INVALID_TARGET'});kind='KILL';}
   else if(role==='DOCTOR')kind='HEAL';
   else if(role==='DETECTIVE')kind='CHECK';
   else if(role==='SHERIFF'){if(req.body.action==='PASS')kind='PASS';else if(req.body.action==='SHOOT'){if((actor.sheriffBullets??0)<=0)return reply.code(409).send({error:'NO_BULLETS',message:'Mirshabning o‘qlari tugagan'});actor.sheriffBullets=spendSheriffBullet(actor.sheriffBullets??0);kind='SHOOT';}else return reply.code(400).send({error:'SHOOT_ACTION_REQUIRED'});}
@@ -43,7 +43,7 @@ export async function registerRoutes(app:FastifyInstance){
   g.nightActions[actor.userId]={action:kind,targetId:target?.userId??''};
   for(const bot of g.players.filter(p=>p.alive&&p.userId.startsWith('bot_')&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role)&&!g.nightActions[p.userId])){const choices=g.players.filter(p=>p.alive&&p.userId!==bot.userId);if(choices.length){const pick=choices[Math.floor(Math.random()*choices.length)];g.nightActions[bot.userId]={action:bot.role==='MAFIA'||bot.role==='DON'?'KILL':bot.role==='DOCTOR'?'HEAL':'CHECK',targetId:pick.userId};if(bot.role==='DETECTIVE'&&g.expertSettings?.sheriffSeesDetectiveTarget)g.sheriffIntel={checkedPlayerId:pick.userId,day:g.day};}}
   let result:any={ok:true,submitted:true};
-  if(kind==='CHECK'){result={...result,targetId:target!.userId,isMafia:target!.role==='MAFIA'||target!.role==='DON'};if(role==='DETECTIVE'&&g.expertSettings?.sheriffSeesDetectiveTarget){g.sheriffIntel={checkedPlayerId:target.userId,day:g.day};}}
+  if(kind==='CHECK'){result={...result,targetId:target!.userId,isMafia:target!.role==='MAFIA'||target!.role==='DON'};if(role==='DETECTIVE'&&g.expertSettings?.sheriffSeesDetectiveTarget){g.sheriffIntel={checkedPlayerId:target!.userId,day:g.day};}}
   const actors=g.players.filter(p=>p.alive&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role));
   const submitted=actors.filter(p=>g.nightActions[p.userId]);
   if(submitted.length===actors.length){
