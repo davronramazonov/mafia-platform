@@ -691,3 +691,5 @@ html,body,#root{width:100%;min-height:100%;overflow-x:hidden}
 .shadow-city-rule svg{width:14px;height:14px;color:#c69a60}
 .shadow-city-rule i{height:14px;width:1px;background:#655342;margin:0 6px}
 @media(max-width:650px){.shadow-city-hub{padding:50px 0}.shadow-city-heading{grid-template-columns:1fr;gap:12px}.shadow-city-grid{grid-template-columns:1fr}.shadow-district{min-height:155px;padding:18px}.shadow-city-bottom{align-items:flex-start;flex-direction:column}.shadow-city-rule{flex-wrap:wrap}}
+
+.shadow-district:disabled{cursor:not-allowed;opacity:.58;transform:none;background:linear-gradient(125deg,#131216,#0d0d10 72%)}.shadow-district:disabled:hover{border-color:#a8875733;transform:none}.shadow-district-enter small{font-size:7px;letter-spacing:1px;color:#9b8b78;white-space:nowrap}
