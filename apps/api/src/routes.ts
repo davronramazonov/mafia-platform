@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { buildExpertRoleAllocation, getDefaultMafiaCount, resolveExpertVote, spendSheriffBullet } from '@mafia/game-engine';
+import { buildExpertRoleAllocation, getDefaultMafiaCount, resolveExpertVote, spendSheriffBullet } from './expert-mode.js';
 import { audit, features, hasPro, rooms, users, games, friendships, reports, wallets, giftCatalog, transactions } from './store.js';
 
 const isAdmin=(request:any)=>request.headers['x-demo-admin']==='mafia-demo-admin';
