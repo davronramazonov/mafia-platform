@@ -659,3 +659,35 @@ html,body,#root{width:100%;min-height:100%;overflow-x:hidden}
 .role-gallery-model{height:370px;min-width:0}.role-gallery-model .mafia-3d{height:100%;min-height:340px}
 .role-gallery-copy{padding:24px}.role-gallery-copy>span{font-size:9px;letter-spacing:2px;color:#c69a60}.role-gallery-copy h3{font:36px Georgia,serif;color:#f2e8db;margin:12px 0}.role-gallery-copy p{font-size:13px;line-height:1.7;color:#b8acaa}.role-gallery-copy small{font-size:8px;letter-spacing:1.5px;color:#8f7b67}
 @media(max-width:600px){.role-gallery{padding:48px 0}.role-gallery-stage{grid-template-columns:1fr;min-height:0}.role-gallery-model{height:300px}.role-gallery-model .mafia-3d{min-height:280px}.role-gallery-copy{padding:8px 20px 24px;text-align:center}.role-gallery-tabs{gap:6px}.role-gallery-tabs button{padding:9px 11px;font-size:10px}}
+
+
+/* Shadow City — district hub */
+.shadow-city-hub{padding:76px 0 82px;border-top:1px solid #b58b5222;border-bottom:1px solid #b58b5222}
+.shadow-city-heading{display:grid;grid-template-columns:1fr minmax(240px,.72fr);gap:34px;align-items:end;margin-bottom:28px}
+.shadow-city-heading h2{font:clamp(31px,5vw,48px)/1.08 Georgia,serif;color:#f2e8db;margin:12px 0 0}
+.shadow-city-heading h2 em{color:#c69a60}
+.shadow-city-heading>p{max-width:420px;margin:0 0 3px;color:#aaa0a0;font-size:13px;line-height:1.8}
+.shadow-city-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shadow-district{position:relative;display:grid;grid-template-columns:44px 1fr 28px;grid-template-rows:auto 1fr;gap:18px;min-height:178px;padding:22px;text-align:left;overflow:hidden;border:1px solid #a8875733;background:linear-gradient(125deg,#171317,#0e0e12 72%);color:#f2e8db;transition:border-color .2s,transform .2s,background .2s}
+.shadow-district:before{content:"";position:absolute;inset:auto -35px -75px auto;width:190px;height:190px;border:1px solid #bd925322;border-radius:50%;box-shadow:0 0 0 22px #bd92520a,0 0 0 46px #bd925207;pointer-events:none}
+.shadow-district:hover{border-color:#c69a60aa;transform:translateY(-2px);background:linear-gradient(125deg,#21171b,#101014 72%)}
+.shadow-district-number{grid-column:1/-1;color:#a88a62;font-size:9px;letter-spacing:2px}
+.shadow-district-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #b58b5255;color:#c69a60}
+.shadow-district-icon svg{width:19px;height:19px}
+.shadow-district-copy{display:flex;flex-direction:column;gap:7px;align-self:center;min-width:0}
+.shadow-district-copy small{font-size:10px;letter-spacing:1.3px;color:#b18b67;text-transform:uppercase}
+.shadow-district-copy strong{font:clamp(19px,2.4vw,26px)/1.1 Georgia,serif;overflow-wrap:anywhere}
+.shadow-district-copy>span{font-size:11px;line-height:1.5;color:#a99fa0}
+.shadow-district-enter{align-self:center;color:#c69a60}
+.shadow-district-enter svg{width:19px;height:19px}
+.shadow-district-underground{background:radial-gradient(ellipse at 80% 70%,#57253255,transparent 55%),#111014}
+.shadow-district-bureau{background:radial-gradient(ellipse at 80% 70%,#26344b55,transparent 55%),#101116}
+.shadow-district-hall{background:radial-gradient(ellipse at 80% 70%,#68502a44,transparent 55%),#111014}
+.shadow-city-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:18px;padding:15px 2px;border-top:1px solid #b58b5222}
+.shadow-city-status,.shadow-city-rule{display:flex;align-items:center;gap:9px;color:#91878a;font-size:9px;letter-spacing:1.4px}
+.shadow-city-status i{width:7px;height:7px;border-radius:50%;background:#70a88a;box-shadow:0 0 10px #70a88a}
+.shadow-city-status b{color:#b9a17d;font-weight:600}
+.shadow-city-rule{letter-spacing:.5px;font-size:10px}
+.shadow-city-rule svg{width:14px;height:14px;color:#c69a60}
+.shadow-city-rule i{height:14px;width:1px;background:#655342;margin:0 6px}
+@media(max-width:650px){.shadow-city-hub{padding:50px 0}.shadow-city-heading{grid-template-columns:1fr;gap:12px}.shadow-city-grid{grid-template-columns:1fr}.shadow-district{min-height:155px;padding:18px}.shadow-city-bottom{align-items:flex-start;flex-direction:column}.shadow-city-rule{flex-wrap:wrap}}
