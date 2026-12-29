@@ -48,7 +48,7 @@ export interface DemoGame {
  players:Array<{userId:string;role:string;alive:boolean; sheriffBullets?:number; bullyImmunityAvailable?:boolean}>;
  votes:Record<string,string>; winner:string|null; log:string[];
  nightActions:Record<string,{action:string;targetId:string}>;
- expertSettings?: ExpertRoomSettings;
+ expertSettings?: ExpertRoomSettings; sheriffIntel?: {checkedPlayerId:string;day:number}|null;
 }
 export const games:DemoGame[]=[];
 export const friendships:Array<{from:string;to:string;status:'PENDING'|'ACCEPTED'}>=[];
