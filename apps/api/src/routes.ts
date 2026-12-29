@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { getFactionWinner, secureShuffle } from './game-engine.js';
 import { buildExpertRoleAllocation, getDefaultMafiaCount, resolveExpertVote, spendSheriffBullet } from './expert-mode.js';
 import { audit, features, hasPro, rooms, users, games, friendships, reports, wallets, giftCatalog, transactions } from './store.js';
 
@@ -6,8 +7,8 @@ const isAdmin=(request:any)=>{const token=process.env.MAFIA_ADMIN_TOKEN;return !
 const currentUser=(id?:string)=>users.find(u=>u.id===(id??'u_demo'))??users[0];
 function allowed(userId:string,key:string){const f=features.find(x=>x.featureKey===key);const u=currentUser(userId);if(!f||f.mode==='DISABLED')return false;if(f.mode==='FREE')return true;if(f.mode==='TEMPORARILY_FREE')return (!!f.freeUntil&&new Date(f.freeUntil).getTime()>Date.now())||hasPro(u);return hasPro(u);}
 function safeRoom(room:any){const {password,players,...rest}=room;return {...rest,players:players.map((id:string)=>({id,name:currentUser(id).displayName??id}))};}
-function roleSet(n:number,expert?:any){const roles:string[]=[];if(expert?.enabled){const counts=buildExpertRoleAllocation({playerCount:n,mafiaCount:expert.mafiaCount,sheriffBullets:expert.sheriffBullets,bullyVoteImmunity:expert.bullyVoteImmunity,sheriffSeesDetectiveTarget:expert.sheriffSeesDetectiveTarget});for(const [role,count] of Object.entries(counts))for(let i=0;i<count;i++)roles.push(role);}else{const mafia=Math.max(1,Math.floor(n/4));roles.push(...Array(mafia).fill('MAFIA'),'DOCTOR','DETECTIVE',...Array(n-mafia-2).fill('CITIZEN'));}for(let i=roles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]];}return roles;}
-function winCheck(game:any){const alive=game.players.filter((p:any)=>p.alive);const mafia=alive.filter((p:any)=>p.role==='MAFIA'||p.role==='DON').length;if(!mafia)game.winner='CITIZENS';else if(mafia>=alive.length-mafia)game.winner='MAFIA';if(game.winner)game.phase='FINISHED';}
+function roleSet(n:number,expert?:any){const roles:string[]=[];if(expert?.enabled){const counts=buildExpertRoleAllocation({playerCount:n,mafiaCount:expert.mafiaCount,sheriffBullets:expert.sheriffBullets,bullyVoteImmunity:expert.bullyVoteImmunity,sheriffSeesDetectiveTarget:expert.sheriffSeesDetectiveTarget});for(const [role,count] of Object.entries(counts))for(let i=0;i<count;i++)roles.push(role);}else{const mafia=Math.max(1,Math.floor(n/4));roles.push(...Array(mafia).fill('MAFIA'),'DOCTOR','DETECTIVE',...Array(n-mafia-2).fill('CITIZEN'));}return secureShuffle(roles);}
+function winCheck(game:any){game.winner=getFactionWinner(game.players);if(game.winner)game.phase='FINISHED';}
 export async function registerRoutes(app:FastifyInstance){
  app.get('/api/v1/demo',async()=>({demo:true,user:users[0],features,rooms:rooms.map(safeRoom),rules:{minPlayers:6,maxPlayers:20,phases:['LOBBY','NIGHT','DAY','VOTING','FINISHED']}}));
  app.get('/api/v1/profile/:userId',async(req:any)=>{const u=currentUser(req.params.userId);return {...u,wallet:wallets[u.id]??0,stats:{gamesPlayed:0,wins:0,winRate:0},friends:friendships.filter(x=>(x.from===u.id||x.to===u.id)&&x.status==='ACCEPTED').length};});
