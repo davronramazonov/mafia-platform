@@ -222,3 +222,96 @@ html{scroll-behavior:smooth}
 .role-person-real .mafia-3d canvas{width:100%;height:100%}
 .mafia-3d[data-model-state="unavailable"]::after{content:"3D model yuklanmadi";position:absolute;inset:auto 0 8px;text-align:center;color:#9da7bc;font-size:9px}
 @media(max-width:520px){.role-character-card{grid-template-columns:38% 62%;min-height:245px}.role-person-real{height:240px}.role-person-real .mafia-3d{min-height:240px}}
+
+
+/* MAfia Platform — cinematic premium interface */
+.play-app{
+  position:relative;isolation:isolate;max-width:1180px;padding:0 34px;
+  background:
+    radial-gradient(ellipse at 72% 17%,#68223838 0,transparent 31%),
+    radial-gradient(ellipse at 12% 42%,#8b6b3218 0,transparent 34%),
+    linear-gradient(180deg,#08090c 0%,#101014 46%,#090a0d 100%);
+}
+.play-app:before{
+  content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;opacity:.16;
+  background-image:linear-gradient(#b99a5b0b 1px,transparent 1px),linear-gradient(90deg,#b99a5b0b 1px,transparent 1px);
+  background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 78%);
+}
+.play-header{height:82px;border-color:#ffffff18}
+.play-brand{font-size:14px;letter-spacing:2px}
+.play-brand-mark{width:40px;height:40px;border-radius:3px;border-color:#b99a5b;background:linear-gradient(145deg,#4a202b,#111);font-size:27px;box-shadow:0 0 32px #b99a5b20}
+.online-pill{padding:9px 13px;border:1px solid #31513f;border-radius:2px;background:#102016;color:#a8d8b6}
+.header-icon{border-radius:3px;background:#141418;border-color:#ffffff24}
+.lobby-screen{padding:25px 0 65px}
+.lobby-branding{
+  min-height:500px;margin:8px 0 30px;padding:30px 42px;gap:0;justify-content:space-between;
+  border:1px solid #b99a5b55;border-radius:3px;
+  background:
+    linear-gradient(90deg,#09090c 0%,#0b0a0d55 40%,#0a090d 100%),
+    radial-gradient(ellipse at 24% 52%,#842b3d5c,transparent 40%),
+    linear-gradient(130deg,#20151a,#0c0c10 62%,#171116);
+  box-shadow:0 35px 100px #000b,inset 0 0 90px #0008;
+}
+.lobby-branding:before{inset:13px;border:1px solid #c4a66b33;border-radius:1px}
+.lobby-branding:after{width:520px;height:520px;right:-160px;top:-290px;border-color:#c4a66b2b;box-shadow:0 0 0 35px #c4a66b08,0 0 0 80px #c4a66b05}
+.lobby-3d-stage{flex:0 0 51%;height:440px;align-self:flex-end;filter:drop-shadow(0 28px 45px #000)}
+.mafia-3d-compact{width:100%;height:440px;min-height:440px;filter:drop-shadow(0 0 38px #9c3b4b25)}
+.character-level{bottom:14px;left:50%;padding:8px 14px;border-radius:2px;border-color:#c6a56888;background:#0b0b0ddd;font-size:8px;letter-spacing:2px}
+.lobby-branding>div:last-child{flex:1;max-width:430px;padding:0 0 25px 22px}
+.gold-kicker{font-size:10px;letter-spacing:3.5px;color:#d6b875}
+.lobby-branding h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(54px,8vw,92px);line-height:.9;letter-spacing:-4px;margin:22px 0 18px;color:#f4eee4;text-shadow:0 10px 38px #000}
+.lobby-branding h1 em{display:block;margin-top:8px;color:#c69a60;text-shadow:0 0 35px #9b354d44}
+.lobby-branding p{font-family:Georgia,serif;font-size:18px;letter-spacing:.3px;color:#c7b9b0;line-height:1.5}
+.shortcut-row{gap:12px;margin:20px 0 28px}
+.shortcut{padding:12px 5px;border:1px solid #ffffff13;border-radius:3px;background:linear-gradient(145deg,#171619,#0d0d10);transition:transform .3s,border-color .3s,background .3s}
+.shortcut span{width:58px;height:58px;border:1px solid #b99a5b66;border-radius:50%;background:radial-gradient(circle,#32251d,#111);box-shadow:0 7px 25px #0008}
+.shortcut span svg{width:24px;height:24px;color:#d5b36e}
+.shortcut small{font-size:10px;letter-spacing:.5px;color:#c4bcb2}
+.shortcut:hover{transform:translateY(-5px);border-color:#b99a5b;background:#1d1717}
+.lobby-actions{grid-template-columns:76px 1fr 76px;gap:14px;margin:28px 0 42px}
+.square-action,.quick-join{height:74px;border-radius:3px;border:1px solid #b99a5b88;background:linear-gradient(145deg,#211a17,#111);color:#e0c17c;box-shadow:0 12px 35px #0008}
+.square-action svg{width:25px;height:25px}
+.quick-join{position:relative;overflow:hidden;justify-content:center;gap:15px;background:linear-gradient(100deg,#8e293d,#4d1727 65%,#21151b);border-color:#c18c62;color:#fff4e8;font-family:Georgia,serif;font-size:20px;letter-spacing:1px;box-shadow:0 15px 40px #7a1f3438}
+.quick-join:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff14 48%,transparent 70%);transform:translateX(-100%);animation:mafia-sheen 5s ease-in-out infinite}
+.quick-join svg{color:#e7c47b}
+.rooms-block,.create-room-panel,.active-block{
+  margin:26px 0 38px;padding:24px;border:1px solid #ffffff1a;border-radius:3px;
+  background:linear-gradient(145deg,#171518ed,#0e0e11f5);
+  box-shadow:0 25px 65px #0008,inset 0 1px #ffffff0a;
+}
+.block-heading{margin-bottom:20px;color:#c6b9a7}
+.block-heading h2{font-family:Georgia,serif;font-size:16px;letter-spacing:2px;color:#e8dfd2}
+.block-heading h2 svg{color:#c9a566;width:19px;height:19px}
+.lobby-room{margin:12px 0;padding:20px;border-radius:2px;border-color:#ffffff18;background:linear-gradient(100deg,#1b191b,#111114);box-shadow:none}
+.lobby-room:hover{transform:translateX(5px);border-color:#a77d4c;background:linear-gradient(100deg,#261a1d,#121114)}
+.room-title{font-family:Georgia,serif;font-size:18px;color:#f2e8db}
+.room-title b{color:#d6b36d}
+.room-host{color:#a99e94}
+.room-tags span{border-radius:2px;background:#211d1c;color:#bdb2a6}
+.room-tags svg{color:#c6a568}
+.room-chevron{color:#d2ae69}
+.active-game{border-radius:2px;border-color:#ffffff19;background:#141316}
+.active-game button{border-radius:2px;background:#3b2028;border:1px solid #96614d;color:#e9d8c4}
+.rating-link{border-radius:2px;border-color:#b99a5b66;background:linear-gradient(100deg,#21191a,#111114);color:#e6d5b8}
+.play-notice{border-radius:2px;border-color:#9b6c5c;background:#211619;color:#e8d7ca}
+.create-room-panel{border-color:#9d7650;background:linear-gradient(145deg,#21191b,#111114)}
+.create-confirm{border-radius:2px;background:linear-gradient(100deg,#8e293d,#4d1727);box-shadow:0 12px 28px #8e293d35}
+.play-footer{border-top:1px solid #ffffff18;color:#928579}
+@keyframes mafia-sheen{0%,55%{transform:translateX(-110%)}75%,100%{transform:translateX(110%)}}
+@media(max-width:700px){
+ .play-app{padding:0 17px}
+ .lobby-branding{min-height:410px;padding:24px 14px 18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+ .lobby-3d-stage{position:absolute;inset:8px 0 78px;height:auto;flex:none;opacity:.78;pointer-events:none}
+ .mafia-3d-compact{height:100%;min-height:300px;width:100%;mask-image:linear-gradient(to bottom,#000 65%,transparent 100%)}
+ .lobby-branding>div:last-child{padding:0 10px 12px;max-width:none;text-align:left;z-index:2}
+ .lobby-branding h1{font-size:clamp(55px,15vw,82px);margin:15px 0 12px}
+ .lobby-branding p{font-size:15px}
+ .character-level{bottom:5px}
+ .shortcut-row{grid-template-columns:repeat(3,1fr);gap:8px}
+ .shortcut{padding:10px 3px}
+ .shortcut span{width:49px;height:49px}
+ .lobby-actions{grid-template-columns:58px 1fr 58px;gap:8px}
+ .quick-join{font-size:15px;letter-spacing:.3px}
+ .rooms-block,.create-room-panel,.active-block{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){.quick-join:after{animation:none}}
