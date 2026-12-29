@@ -63,6 +63,52 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     const stage = new THREE.Group();
     scene.add(stage);
 
+    // Cinematic private-club set: walnut walls, brass trim, panoramic night window and city skyline.
+    const room = new THREE.Group();
+    stage.add(room);
+    const walnut = new THREE.MeshStandardMaterial({ color: 0x211711, roughness: 0.72, metalness: 0.08 });
+    const darkWalnut = new THREE.MeshStandardMaterial({ color: 0x100e10, roughness: 0.82 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xb78a4c, metalness: 0.82, roughness: 0.24 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x101a2a, emissive: 0x15243b, emissiveIntensity: 0.75, roughness: 0.18, metalness: 0.3 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(15, 13), new THREE.MeshStandardMaterial({ color: 0x171315, roughness: 0.3, metalness: 0.35 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.015, 0.4); floor.receiveShadow = true; room.add(floor);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 0.22), walnut);
+    backWall.position.set(0, 2.8, -3.3); room.add(backWall);
+    const windowPane = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 3.15), glass);
+    windowPane.position.set(0, 2.75, -3.17); room.add(windowPane);
+    const frameParts = [
+      [0, 1.12, -3.08, 6.05, 0.09, 0.12], [0, 4.38, -3.08, 6.05, 0.09, 0.12],
+      [-3, 2.75, -3.08, 0.09, 3.35, 0.12], [3, 2.75, -3.08, 0.09, 3.35, 0.12],
+      [0, 2.75, -3.06, 0.07, 3.2, 0.12], [-1.48, 2.75, -3.06, 0.055, 3.2, 0.12],
+      [1.48, 2.75, -3.06, 0.055, 3.2, 0.12],
+    ];
+    frameParts.forEach(([x,y,z,w,h,d]) => { const bar = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), brass); bar.position.set(x,y,z); room.add(bar); });
+    // Distant skyline silhouettes and lit windows create depth without external image dependencies.
+    const skyline = new THREE.Group(); skyline.position.set(0, 1.18, -3.12); room.add(skyline);
+    for (let i = 0; i < 17; i += 1) {
+      const height = 0.35 + ((i * 37) % 13) * 0.105;
+      const width = 0.22 + ((i * 11) % 5) * 0.055;
+      const building = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.12), new THREE.MeshStandardMaterial({ color: 0x101522, emissive: 0x17243a, emissiveIntensity: 0.32, roughness: 0.9 }));
+      building.position.set(-2.75 + i * 0.34, height / 2 - 0.03, -0.05); skyline.add(building);
+      for (let row = 0; row < 3; row += 1) {
+        const lit = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.035, 0.012), new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xc99c60 : 0x607b9e }));
+        lit.position.set(-2.75 + i * 0.34, 0.08 + row * 0.11, 0.025); skyline.add(lit);
+      }
+    }
+    // Vertical wall panels and brass sconces frame the character like a private club portrait.
+    for (const x of [-4.15, 4.15]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.7, 4.8, 0.08), darkWalnut);
+      panel.position.set(x, 2.45, -3.13); room.add(panel);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.52, 4.55, 0.035), brass);
+      trim.position.set(x, 2.45, -3.07); room.add(trim);
+      const lamp = new THREE.PointLight(0xffbd72, 7, 5, 2);
+      lamp.position.set(x, 3.45, -2.25); room.add(lamp);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.34, 12), brass);
+      shade.position.set(x, 3.35, -2.55); room.add(shade);
+    }
+    const ceilingGlow = new THREE.PointLight(0xffd49a, 18, 9, 2);
+    ceilingGlow.position.set(0, 5.2, -0.4); room.add(ceilingGlow);
+
     // Dark polished plinth and concentric brass inlays ground the character in the scene.
     const plinth = new THREE.Mesh(
       new THREE.CylinderGeometry(1.22, 1.32, 0.16, 72),
