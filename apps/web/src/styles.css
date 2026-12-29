@@ -645,3 +645,17 @@ html,body,#root{width:100%;min-height:100%;overflow-x:hidden}
 .mafia-webgl-body b{position:absolute;left:50%;top:4%;width:9%;height:54%;transform:translateX(-50%);background:#762b39;clip-path:polygon(0 0,100% 0,65% 100%,35% 100%)}
 .mafia-webgl-body i{position:absolute;right:16%;top:13%;width:13%;height:8%;border-top:3px solid #c49a5c;border-right:3px solid #c49a5c}
 @media(max-width:520px){.mafia-webgl-head{top:15%}.mafia-webgl-body{top:43%;height:58%}}
+
+
+/* Role-specific realistic character showcase */
+.role-gallery{padding:74px 0 82px;border-top:1px solid #b58b5222;border-bottom:1px solid #b58b5222}
+.role-gallery-heading{max-width:650px;margin:0 auto 28px;text-align:center}
+.role-gallery-heading h2{margin:12px 0;font:clamp(30px,5vw,48px)/1.05 Georgia,serif;color:#f2e8db}
+.role-gallery-heading h2 em{color:#c69a60}.role-gallery-heading p{color:#aaa0a0;font-size:13px}
+.role-gallery-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 18px}
+.role-gallery-tabs button{border:1px solid #75604466;background:#111014;color:#c8bdb3;border-radius:2px;padding:10px 15px;font-size:11px;cursor:pointer}
+.role-gallery-tabs button.active{background:#4b2029;border-color:#c69a60;color:#fff1dc}
+.role-gallery-stage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr);align-items:center;max-width:760px;min-height:370px;margin:auto;border:1px solid #b58b5233;background:radial-gradient(ellipse at 38% 50%,#54263455,transparent 60%),#0c0c0f;overflow:hidden}
+.role-gallery-model{height:370px;min-width:0}.role-gallery-model .mafia-3d{height:100%;min-height:340px}
+.role-gallery-copy{padding:24px}.role-gallery-copy>span{font-size:9px;letter-spacing:2px;color:#c69a60}.role-gallery-copy h3{font:36px Georgia,serif;color:#f2e8db;margin:12px 0}.role-gallery-copy p{font-size:13px;line-height:1.7;color:#b8acaa}.role-gallery-copy small{font-size:8px;letter-spacing:1.5px;color:#8f7b67}
+@media(max-width:600px){.role-gallery{padding:48px 0}.role-gallery-stage{grid-template-columns:1fr;min-height:0}.role-gallery-model{height:300px}.role-gallery-model .mafia-3d{min-height:280px}.role-gallery-copy{padding:8px 20px 24px;text-align:center}.role-gallery-tabs{gap:6px}.role-gallery-tabs button{padding:9px 11px;font-size:10px}}
