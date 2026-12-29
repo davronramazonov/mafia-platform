@@ -14,11 +14,59 @@ export async function registerRoutes(app:FastifyInstance){
  app.get('/api/v1/rooms',async()=>rooms.map(safeRoom));
  app.post<{Body:{title?:string;visibility?:'PUBLIC'|'PRIVATE'|'PASSWORD';password?:string;maxPlayers?:number;userId?:string}}>('/api/v1/rooms',async(req,reply)=>{const b=req.body??{};const uid=b.userId??'u_demo';if(!allowed(uid,'create_room'))return reply.code(403).send({error:'FEATURE_LOCKED'});const visibility=b.visibility??'PUBLIC';if(visibility!=='PUBLIC'&&!allowed(uid,'private_rooms'))return reply.code(403).send({error:'PRO_REQUIRED',message:'Yopiq xona PRO tarifida'});const max=Number(b.maxPlayers??10);if(max<6||max>20)return reply.code(400).send({error:'INVALID_PLAYER_COUNT'});if(visibility==='PASSWORD'&&!b.password)return reply.code(400).send({error:'PASSWORD_REQUIRED'});const room={id:'room_'+Date.now(),title:(b.title??'Mafia xonasi').slice(0,40),visibility,status:'WAITING' as const,playerCount:1,maxPlayers:max,hostId:uid,players:[uid],...(visibility==='PASSWORD'?{password:b.password}:{})};rooms.unshift(room);return reply.code(201).send(safeRoom(room));});
  app.post<{Params:{roomId:string};Body:{userId?:string;password?:string}}>('/api/v1/rooms/:roomId/join',async(req,reply)=>{const r=rooms.find(x=>x.id===req.params.roomId);if(!r)return reply.code(404).send({error:'ROOM_NOT_FOUND'});const uid=req.body?.userId??'u_demo';if(r.status!=='WAITING'||r.players.length>=r.maxPlayers)return reply.code(409).send({error:'ROOM_FULL'});if(r.visibility==='PASSWORD'&&r.password!==req.body?.password)return reply.code(403).send({error:'INVALID_PASSWORD'});if(!r.players.includes(uid))r.players.push(uid);r.playerCount=r.players.length;return {ok:true,room:safeRoom(r)};});
- app.post<{Params:{roomId:string};Body:{userId?:string}}>('/api/v1/rooms/:roomId/start',async(req,reply)=>{const r=rooms.find(x=>x.id===req.params.roomId);if(!r)return reply.code(404).send({error:'ROOM_NOT_FOUND'});if(r.hostId!==(req.body?.userId??'u_demo'))return reply.code(403).send({error:'HOST_ONLY'});if(r.players.length<6)return reply.code(400).send({error:'NEED_SIX_PLAYERS',message:'Boshlash uchun kamida 6 o‘yinchi kerak'});if(games.some(g=>g.roomId===r.id&&g.phase!=='FINISHED'))return reply.code(409).send({error:'GAME_EXISTS'});const roles=roleSet(r.players.length);const game={id:'game_'+Date.now(),roomId:r.id,phase:'NIGHT' as const,day:1,players:r.players.map((userId,i)=>({userId,role:roles[i],alive:true})),votes:{},winner:null,log:['O‘yin boshlandi. Rollar maxfiy tarqatildi.']};games.unshift(game);r.status='IN_PROGRESS';return {id:game.id,phase:game.phase,day:game.day,players:game.players.map(p=>({userId:p.userId,name:currentUser(p.userId).displayName,alive:p.alive,role:p.userId===(req.body?.userId??'u_demo')?p.role:undefined}))};});
+ app.post<{Params:{roomId:string};Body:{userId?:string}}>('/api/v1/rooms/:roomId/start',async(req,reply)=>{const r=rooms.find(x=>x.id===req.params.roomId);if(!r)return reply.code(404).send({error:'ROOM_NOT_FOUND'});if(r.hostId!==(req.body?.userId??'u_demo'))return reply.code(403).send({error:'HOST_ONLY'});if(r.players.length<6)return reply.code(400).send({error:'NEED_SIX_PLAYERS',message:'Boshlash uchun kamida 6 o‘yinchi kerak'});if(games.some(g=>g.roomId===r.id&&g.phase!=='FINISHED'))return reply.code(409).send({error:'GAME_EXISTS'});const roles=roleSet(r.players.length);const game={id:'game_'+Date.now(),roomId:r.id,phase:'NIGHT' as const,day:1,players:r.players.map((userId,i)=>({userId,role:roles[i],alive:true})),votes:{},winner:null,log:['O‘yin boshlandi. Rollar maxfiy tarqatildi.'],nightActions:{}};games.unshift(game);r.status='IN_PROGRESS';return {id:game.id,phase:game.phase,day:game.day,players:game.players.map(p=>({userId:p.userId,name:currentUser(p.userId).displayName,alive:p.alive,role:p.userId===(req.body?.userId??'u_demo')?p.role:undefined}))};});
  app.get<{Params:{gameId:string};Querystring:{userId?:string}}>('/api/v1/games/:gameId',async(req,reply)=>{const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});return {...g,players:g.players.map(p=>({userId:p.userId,name:currentUser(p.userId).displayName,alive:p.alive,role:p.userId===req.query.userId||g.phase==='FINISHED'?p.role:undefined})),votes:Object.keys(g.votes).length};});
- app.post<{Params:{gameId:string};Body:{userId:string;targetId:string;action?:string}}>('/api/v1/games/:gameId/action',async(req,reply)=>{const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});const actor=g.players.find(p=>p.userId===req.body.userId);const target=g.players.find(p=>p.userId===req.body.targetId);if(!actor?.alive||!target?.alive)return reply.code(400).send({error:'INVALID_PLAYER'});if(g.phase!=='NIGHT')return reply.code(409).send({error:'NOT_NIGHT'});if(actor.role==='MAFIA'||actor.role==='DON'){if(target.role==='MAFIA'||target.role==='DON')return reply.code(400).send({error:'INVALID_TARGET'});target.alive=false;g.log.push('Tun yakunlandi.');}else if(actor.role==='DOCTOR'){g.log.push('Doktor himoya harakatini qayd etdi (demo).');}else if(actor.role==='DETECTIVE'||actor.role==='SHERIFF'){return {targetId:target.userId,isMafia:target.role==='MAFIA'||target.role==='DON'};}else return reply.code(403).send({error:'ROLE_CANNOT_ACT'});winCheck(g);return {ok:true,phase:g.phase,winner:g.winner};});
- app.post<{Params:{gameId:string};Body:{userId:string;targetId:string}}>('/api/v1/games/:gameId/vote',async(req,reply)=>{const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});if(g.phase!=='DAY'&&g.phase!=='VOTING')return reply.code(409).send({error:'VOTING_CLOSED'});const p=g.players.find(x=>x.userId===req.body.userId),t=g.players.find(x=>x.userId===req.body.targetId);if(!p?.alive||!t?.alive)return reply.code(400).send({error:'INVALID_VOTE'});g.votes[p.userId]=t.userId;if(Object.keys(g.votes).length>=g.players.filter(x=>x.alive).length){const tally:Record<string,number>={};Object.values(g.votes).forEach(id=>tally[id]=(tally[id]??0)+1);const out=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0]?.[0];const eliminated=g.players.find(x=>x.userId===out);if(eliminated)eliminated.alive=false;g.votes={};winCheck(g);if(!g.winner){g.phase='NIGHT';g.day++;}}return {ok:true,votes:Object.keys(g.votes).length,phase:g.phase,winner:g.winner};});
- app.post<{Params:{gameId:string};Body:{userId:string}}>('/api/v1/games/:gameId/advance',async(req,reply)=>{const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});const room=rooms.find(x=>x.id===g.roomId);if(room?.hostId!==req.body.userId)return reply.code(403).send({error:'HOST_ONLY'});if(g.phase==='NIGHT')g.phase='DAY';else if(g.phase==='DAY')g.phase='VOTING';else if(g.phase==='VOTING'){g.phase='NIGHT';g.day++;g.votes={};}else return reply.code(409).send({error:'GAME_FINISHED'});return {phase:g.phase,day:g.day};});
+ app.post<{Params:{gameId:string};Body:{userId:string;targetId:string;action?:string}}>('/api/v1/games/:gameId/action',async(req,reply)=>{
+  const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});
+  const actor=g.players.find(p=>p.userId===req.body.userId),target=g.players.find(p=>p.userId===req.body.targetId);
+  if(g.phase!=='NIGHT')return reply.code(409).send({error:'NOT_NIGHT'});
+  if(!actor?.alive||!target?.alive||actor.userId===target.userId)return reply.code(400).send({error:'INVALID_PLAYER'});
+  if(g.nightActions[actor.userId])return reply.code(409).send({error:'ACTION_ALREADY_SUBMITTED'});
+  const role=actor.role;let kind='';
+  if(role==='MAFIA'||role==='DON'){if(target.role==='MAFIA'||target.role==='DON')return reply.code(400).send({error:'INVALID_TARGET'});kind='KILL';}
+  else if(role==='DOCTOR')kind='HEAL';
+  else if(role==='DETECTIVE'||role==='SHERIFF')kind='CHECK';
+  else return reply.code(403).send({error:'ROLE_CANNOT_ACT'});
+  g.nightActions[actor.userId]={action:kind,targetId:target.userId};
+  let result:any={ok:true,submitted:true};
+  if(kind==='CHECK')result={...result,targetId:target.userId,isMafia:target.role==='MAFIA'||target.role==='DON'};
+  const actors=g.players.filter(p=>p.alive&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role));
+  const submitted=actors.filter(p=>g.nightActions[p.userId]);
+  if(submitted.length===actors.length){
+    const kill=Object.values(g.nightActions).find(a=>a.action==='KILL');
+    const heal=Object.values(g.nightActions).find(a=>a.action==='HEAL');
+    if(kill&&kill.targetId!==heal?.targetId){const victim=g.players.find(p=>p.userId===kill.targetId);if(victim)victim.alive=false;g.log.push('Tun: bir o‘yinchi chiqarildi.');}
+    else g.log.push('Tun: barcha o‘yinchilar omon qoldi.');
+    g.nightActions={};winCheck(g);if(!g.winner)g.phase='DAY';
+    result={...result,nightResolved:true,phase:g.phase,winner:g.winner};
+  }
+  return result;
+ });
+ app.post<{Params:{gameId:string};Body:{userId:string;targetId:string}}>('/api/v1/games/:gameId/vote',async(req,reply)=>{
+  const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});
+  if(g.phase!=='DAY'&&g.phase!=='VOTING')return reply.code(409).send({error:'VOTING_CLOSED'});
+  const p=g.players.find(x=>x.userId===req.body.userId),t=g.players.find(x=>x.userId===req.body.targetId);
+  if(!p?.alive||!t?.alive||p.userId===t.userId)return reply.code(400).send({error:'INVALID_VOTE'});
+  g.phase='VOTING';g.votes[p.userId]=t.userId;
+  const alive=g.players.filter(x=>x.alive),count=Object.keys(g.votes).length;
+  if(count>=alive.length){
+    const tally:Record<string,number>={};Object.values(g.votes).forEach(id=>tally[id]=(tally[id]??0)+1);
+    const max=Math.max(...Object.values(tally));const leaders=Object.keys(tally).filter(id=>tally[id]===max);
+    if(leaders.length===1){const out=g.players.find(x=>x.userId===leaders[0]);if(out)out.alive=false;g.log.push('Ovoz berish yakunlandi: o‘yinchi chiqarildi.');}
+    else g.log.push('Ovozlar teng bo‘ldi. Hech kim chiqarilmadi.');
+    g.votes={};winCheck(g);if(!g.winner){g.phase='NIGHT';g.day++;g.nightActions={};}
+  }
+  return {ok:true,votes:Object.keys(g.votes).length,required:alive.length,phase:g.phase,winner:g.winner};
+ });
+ app.post<{Params:{gameId:string};Body:{userId:string}}>('/api/v1/games/:gameId/advance',async(req,reply)=>{
+  const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});
+  const room=rooms.find(x=>x.id===g.roomId);if(room?.hostId!==req.body.userId)return reply.code(403).send({error:'HOST_ONLY'});
+  if(g.phase==='NIGHT')return reply.code(409).send({error:'NIGHT_ACTIONS_PENDING',message:'Tungi rollar harakatini tugatishi kerak'});
+  if(g.phase==='DAY')g.phase='VOTING';
+  else if(g.phase==='VOTING')return reply.code(409).send({error:'VOTES_PENDING',message:'Ovoz berish tugashini kuting'});
+  else return reply.code(409).send({error:'GAME_FINISHED'});
+  return {phase:g.phase,day:g.day};
+ });
  app.post<{Body:{from:string;to:string}}>('/api/v1/friends/request',async(req)=>{friendships.push({from:req.body.from,to:req.body.to,status:'PENDING'});return {ok:true};});
  app.post<{Body:{from:string;to:string}}>('/api/v1/friends/accept',async(req)=>{const f=friendships.find(x=>x.from===req.body.from&&x.to===req.body.to);if(f)f.status='ACCEPTED';return {ok:!!f};});
  app.post<{Body:{from:string;target:string;reason:string}}>('/api/v1/reports',async(req)=>{const r={id:'report_'+Date.now(),from:req.body.from,target:req.body.target,reason:req.body.reason,status:'OPEN' as const};reports.unshift(r);return r;});
