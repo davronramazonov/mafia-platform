@@ -2,12 +2,21 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-type Props = { compact?: boolean };
+export type CharacterRole = 'don' | 'mafia' | 'doctor' | 'detective' | 'sheriff' | 'bully' | 'citizen';
+type Props = { compact?: boolean; role?: CharacterRole };
 
-// External GLB is loaded at runtime; the surrounding scene is generated locally.
-const MODEL_URL = 'https://mint.gg/free-3d-models/download/gangster-in-pinstripe-suit.glb';
+// Role-specific realistic GLB models; each source asset is CC0.
+const ROLE_MODELS: Record<CharacterRole, string> = {
+  don: 'https://mint.gg/free-3d-models/download/old-man-in-suit.glb',
+  mafia: 'https://mint.gg/free-3d-models/download/gangster-in-pinstripe-suit.glb',
+  doctor: 'https://mint.gg/free-3d-models/download/male-doctor-character.glb',
+  detective: 'https://mint.gg/free-3d-models/download/detective.glb',
+  sheriff: 'https://mint.gg/free-3d-models/download/police-officer-character.glb',
+  bully: 'https://mint.gg/free-3d-models/download/security-guard-character.glb',
+  citizen: 'https://mint.gg/free-3d-models/download/man-in-business-suit.glb',
+};
 
-export default function MafiaCharacter3D({ compact = false }: Props) {
+export default function MafiaCharacter3D({ compact = false, role = 'don' }: Props) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -219,7 +228,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
 
     const loader = new GLTFLoader();
     loader.load(
-      MODEL_URL,
+      ROLE_MODELS[role],
       (gltf) => {
         if (disposed) {
           gltf.scene.traverse((obj) => {
@@ -309,7 +318,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [compact]);
+  }, [compact, role]);
 
   return <div className={compact ? 'mafia-3d mafia-3d-compact' : 'mafia-3d'} ref={host} aria-label="3D mafiya personaji" role="img" />;
 }
