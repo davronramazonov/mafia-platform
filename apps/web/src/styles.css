@@ -383,3 +383,110 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:no-preference){.home-hero-copy{animation:home-rise .9s ease both}.home-art-frame{animation:home-reveal 1.2s .1s ease both}.home-feature-grid article{transition:background .3s,transform .3s}.home-feature-grid article:hover{background:#21191a;transform:translateY(-4px)}}
 @keyframes home-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes home-reveal{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+
+
+/* Mobile layout correction + room form usability */
+html,body,#root{width:100%;min-height:100%;overflow-x:hidden}
+.play-app{width:100%;min-width:0;overflow:hidden}
+.home-screen,.lobby-screen,.rating-screen,.game-screen{min-width:0}
+.home-hero-copy,.home-hero-art,.home-intro,.home-final,.home-feature-grid{min-width:0}
+.home-hero h1{overflow-wrap:normal;word-break:normal}
+.home-lead,.home-intro>p,.home-feature-grid p,.home-final p{overflow-wrap:anywhere}
+.create-room-panel{min-width:0}
+.room-title-input{display:block;width:100%;min-width:0;height:48px;margin:10px 0 22px;padding:0 14px;border:1px solid #9b7952;border-radius:3px;outline:none;background:#0e0d10;color:#f4eee4;font:14px system-ui}
+.room-title-input:focus{border-color:#d2ad6b;box-shadow:0 0 0 3px #c49a5c20}
+.create-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.create-panel-head>div{min-width:0}
+.create-panel-head h2{overflow-wrap:anywhere}
+.setting-label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.setting-label b{white-space:nowrap}
+.expert-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.expert-toggle-row>div{min-width:0}
+.expert-toggle-row small{display:block;line-height:1.5;overflow-wrap:anywhere}
+.role-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.role-preview>div{min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.role-preview span{overflow-wrap:anywhere}
+.expert-rules-mini{display:flex;flex-wrap:wrap;gap:8px}
+.expert-rules-mini span{max-width:100%;overflow-wrap:anywhere}
+.create-confirm{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:12px}
+@media(max-width:760px){
+ .play-app{padding-left:14px;padding-right:14px}
+ .play-header{height:68px;gap:10px}
+ .play-brand{min-width:0;font-size:11px;letter-spacing:1px;gap:7px}
+ .play-brand>span:last-child{white-space:nowrap}
+ .play-brand-mark{width:34px;height:34px;flex:0 0 34px;font-size:22px}
+ .play-header-right{gap:9px;flex:0 0 auto}
+ .online-pill{font-size:8px;padding:7px 8px;letter-spacing:.7px}
+ .home-hero{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .home-hero-art{position:relative;inset:auto;order:0;width:100%;height:clamp(245px,72vw,355px);flex:none;opacity:1}
+ .home-art-frame{inset:0}
+ .home-art-frame .mafia-3d{height:100%;min-height:0}
+ .home-art-vignette{background:linear-gradient(0deg,#0b0b0e 0%,transparent 42%,#08090d33 100%)}
+ .home-art-caption{right:12px;bottom:12px;gap:5px}
+ .home-art-caption b{font-size:17px}
+ .home-art-caption span,.home-art-caption small{font-size:7px}
+ .home-art-stamp{left:12px;top:12px;width:54px;height:54px;font-size:26px}
+ .home-hero-copy{order:1;padding:24px 8px 30px;max-width:none;width:100%}
+ .home-eyebrow{font-size:7px;letter-spacing:1.2px;gap:6px;flex-wrap:wrap}
+ .home-hero h1{font-size:clamp(43px,12vw,64px);line-height:.98;letter-spacing:-2px;margin:19px 0 15px}
+ .home-lead{font-size:13px;line-height:1.65}
+ .home-hero-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:22px}
+ .home-primary,.home-secondary{width:100%;min-height:49px;padding:0 12px;font-size:9px;letter-spacing:.8px}
+ .home-proof{gap:9px;justify-content:space-between;flex-wrap:nowrap;margin-top:25px;font-size:7px;letter-spacing:.5px}
+ .home-proof b{font-size:16px}
+ .home-proof i{height:23px}
+ .home-divider{height:auto;min-height:48px;gap:9px;justify-content:space-around;flex-wrap:wrap;padding:10px 0;font-size:6px;letter-spacing:1px}
+ .home-intro{padding:52px 7px 16px}
+ .home-intro h2{font-size:clamp(34px,9vw,43px);line-height:1.06;letter-spacing:-1px}
+ .home-intro>p{font-size:12px;line-height:1.7}
+ .home-feature-grid{margin:22px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-feature-grid article{min-width:0;min-height:0;padding:18px 12px}
+ .home-feature-grid h3{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+ .home-feature-grid p{font-size:10px;line-height:1.6}
+ .home-final{margin:48px 0 18px;padding:26px 17px}
+ .home-final h2{font-size:36px;line-height:1.04}
+ .lobby-branding{position:relative;isolation:isolate;overflow:hidden;min-height:0;height:auto;padding:245px 17px 22px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0}
+ .lobby-3d-stage{position:absolute;z-index:-1;inset:0 0 55px;height:260px;opacity:.72;pointer-events:none}
+ .mafia-3d-compact{width:100%;height:100%;min-height:0}
+ .lobby-branding>div:last-child{width:100%;max-width:none;padding:0 3px;text-align:left}
+ .lobby-branding h1{font-size:clamp(43px,12vw,60px);line-height:.98;letter-spacing:-2px;margin:12px 0}
+ .lobby-branding p{font-size:13px;line-height:1.5}
+ .character-level{left:12px;bottom:8px;transform:none;white-space:nowrap}
+ .shortcut-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .shortcut{min-width:0}
+ .shortcut small{font-size:9px}
+ .lobby-actions{grid-template-columns:52px minmax(0,1fr) 52px;gap:7px}
+ .square-action,.quick-join{height:56px;min-width:0}
+ .quick-join{font-size:clamp(11px,3.2vw,14px);letter-spacing:0;gap:7px;padding:0 6px}
+ .rooms-block,.create-room-panel,.active-block{margin:18px 0 25px;padding:13px}
+ .block-heading{align-items:flex-start;gap:8px}
+ .block-heading h2{font-size:11px;line-height:1.35;letter-spacing:.7px}
+ .block-heading>span{white-space:nowrap;font-size:8px}
+ .lobby-room{padding:14px 11px;gap:8px}
+ .room-main{min-width:0;flex:1}
+ .room-title{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+ .room-host{margin:8px 0;font-size:10px}
+ .room-tags{flex-wrap:wrap;gap:5px}
+ .room-tags span{font-size:8px;padding:5px 7px}
+ .active-game{align-items:flex-start;gap:10px;padding:13px 10px}
+ .active-game>div{min-width:0}
+ .active-game button{flex:0 0 auto;padding:9px;font-size:10px}
+ .play-footer{flex-wrap:wrap;gap:8px;font-size:8px}
+ .play-footer small{margin-left:auto}
+ .play-footer button{font-size:9px}
+ .create-panel-head h2{font-size:20px}
+ .expert-toggle-row{align-items:flex-start}
+ .role-preview{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+ .play-app{padding-left:11px;padding-right:11px}
+ .home-hero h1{font-size:42px}
+ .home-proof{gap:6px;font-size:6px}
+ .home-proof b{font-size:14px}
+ .home-divider{gap:6px}
+ .home-feature-grid{grid-template-columns:1fr}
+ .lobby-branding{padding-top:225px}
+ .lobby-actions{grid-template-columns:46px minmax(0,1fr) 46px}
+ .quick-join{font-size:10px}
+ .block-heading h2{font-size:10px}
+}
