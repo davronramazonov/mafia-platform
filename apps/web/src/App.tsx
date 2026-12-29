@@ -1,39 +1,74 @@
-import { useEffect, useState } from 'react';
-import { Users, Trophy, Crown, Plus, Swords, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Shield, Users, Mic2, Trophy, Crown, Menu, X, Swords, Lock, Zap } from 'lucide-react';
 
-const API=import.meta.env.VITE_API_URL??'http://localhost:3000';
-type Room={id:string;title:string;visibility:string;status:string;playerCount:number;maxPlayers:number;hostId:string};
-type Tab='home'|'rooms'|'profile'|'leaderboard'|'pro'|'game';
-type Player={userId:string;name:string;alive:boolean;role?:string};
-type Game={id:string;phase:string;day:number;players:Player[];winner:string|null;votes:number;log:string[]};
-export default function App(){
- const [tab,setTab]=useState<Tab>('home');const [rooms,setRooms]=useState<Room[]>([]);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);const [gameId,setGameId]=useState('');const [game,setGame]=useState<Game|null>(null);const [wallet,setWallet]=useState(100);const [targetId,setTargetId]=useState('');
- const userId='u_demo';const me=game?.players?.find(p=>p.userId===userId);
- async function loadRooms(){try{const r=await fetch(API+'/api/v1/rooms');if(r.ok)setRooms(await r.json());}catch{setMessage('API ulanmagan. Backendni ishga tushiring.');}}
- async function loadProfile(){try{const r=await fetch(API+'/api/v1/profile/'+userId);if(r.ok){const d=await r.json();setWallet(d.wallet);}}catch{}}
- useEffect(()=>{void loadRooms();void loadProfile();},[]);
- async function act(path:string,body?:any){setBusy(true);setMessage('');try{const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(d.message??d.error??'Xatolik');return d;}catch(e){setMessage(e instanceof Error?e.message:'Server xatosi');return null;}finally{setBusy(false);}}
- async function createRoom(){const title=window.prompt('Xona nomi','Mening Mafia xonam');if(!title)return;const d=await act('/api/v1/rooms',{title,visibility:'PUBLIC',maxPlayers:10,userId});if(d){setMessage('Xona yaratildi');await loadRooms();setTab('rooms');}}
- async function joinRoom(room:Room){const d=await act('/api/v1/rooms/'+room.id+'/join',{userId});if(d){setMessage('Xonaga qo‘shildingiz');await loadRooms();}}
- async function fillDemo(room:Room){const d=await act('/api/v1/rooms/'+room.id+'/demo-fill',{userId,count:6});if(d){setMessage('Sinov xonasi 6 o‘yinchiga to‘ldirildi (NPC botlar).');await loadRooms();}}
- async function startGame(room:Room){const d=await act('/api/v1/rooms/'+room.id+'/start',{userId});if(d){setGameId(d.id);setGame(d);setTab('game');await refreshGame(d.id);}}
- async function refreshGame(id=gameId){if(!id)return;const d=await act('/api/v1/games/'+id+'?userId='+userId);if(d){setGame(d);const alive=d.players?.filter((p:Player)=>p.alive&&p.userId!==userId);if(!alive.some((p:Player)=>p.userId===targetId))setTargetId(alive[0]?.userId??'');}}
- async function nightAction(){if(!targetId)return;const d=await act('/api/v1/games/'+gameId+'/action',{userId,targetId});if(d){setMessage(d.isMafia===undefined?'Harakatingiz qabul qilindi.':(d.isMafia?'Tekshiruv: mafiya.':'Tekshiruv: tinch aholi.'));await refreshGame();}}
- async function vote(){if(!targetId)return;const d=await act('/api/v1/games/'+gameId+'/vote',{userId,targetId});if(d){setMessage('Ovoz qabul qilindi: '+d.votes+'/'+d.required);await refreshGame();}}
- async function advance(){const d=await act('/api/v1/games/'+gameId+'/advance',{userId});if(d)await refreshGame();}
- const nav=(next:Tab,label:string)=><button className={tab===next?'selected':''} onClick={()=>setTab(next)}>{label}</button>;
- const targets=game?.players?.filter(p=>p.alive&&p.userId!==userId)??[];
- return <main className="shell">
- <header><div className="logo">M</div><div><small>MAFIA PLATFORM</small><b>O‘yinni boshlang</b></div><div className="avatar">DR</div></header>
- <section className="hero"><small>STRATEGIYA · ISHONCH · PSIXOLOGIYA</small><h1>Kimga<br/><em>ishonasiz?</em></h1><p>Do‘stlaringiz bilan o‘ynang yoki yangi raqiblar toping.</p><button className="primary" onClick={()=>setTab('rooms')}><Swords size={18}/> O‘yinga qo‘shilish</button></section>
- <section className="stats"><div><b>{rooms.length}</b><span>Xonalar</span></div><div><b>{wallet}</b><span>Tangalar</span></div><div><b>PRO</b><span>Tarif</span></div></section>
- {message&&<div className="notice">{message}</div>}
- {tab==='home'&&<section><h2>Tezkor kirish</h2><div className="grid"><button onClick={()=>setTab('rooms')}><Users/><b>Ochiq xonalar</b><span>O‘yinchilarni toping</span></button><button onClick={()=>void createRoom()}><Plus/><b>Xona yaratish</b><span>Yangi o‘yin oching</span></button><button onClick={()=>setTab('leaderboard')}><Trophy/><b>Reyting</b><span>Kuchli o‘yinchilar</span></button><button className="pro" onClick={()=>setTab('pro')}><Crown/><b>PRO imkoniyatlar</b><span>Tarif va imkoniyatlar</span></button></div></section>}
- {tab==='rooms'&&<section><div className="sectionhead"><h2>O‘yin xonalari</h2><button onClick={()=>void loadRooms()}><RefreshCw size={15}/> Yangilash</button><button onClick={()=>void createRoom()}><Plus size={15}/> Xona</button></div>{rooms.length===0?<div className="empty">Hozircha xona yo‘q. Birinchi xonani yarating.</div>:rooms.map(r=><div className="room" key={r.id}><div><b>{r.title}</b><small>{r.visibility} · {r.playerCount}/{r.maxPlayers} · {r.status}</small></div><div className="roomactions">{r.status==='WAITING'&&<button onClick={()=>void joinRoom(r)}>Kirish</button>}{r.hostId===userId&&r.status==='WAITING'&&<><button onClick={()=>void fillDemo(r)}>6 ga to‘ldirish</button><button className="primary small" disabled={r.playerCount<6||busy} onClick={()=>void startGame(r)}>Boshlash</button></>}</div></div>)}</section>}
- {tab==='game'&&<section><h2>O‘yin maydoni</h2>{!game?<p>O‘yin yuklanmoqda...</p>:<><p><b>{game.phase}</b> · {game.day}-kun · Ovozlar: {game.votes??0}</p><div className="notice">Sizning rolingiz: <b>{me?.role??'Maxfiy / aniqlanmagan'}</b> · {me?.alive?'Tirik':'O‘yindan chiqdingiz'}</div>{game.winner?<div className="empty">G‘olib: {game.winner==='MAFIA'?'Mafiya':'Tinch aholi'}</div>:<>{(game.phase==='NIGHT'||game.phase==='DAY'||game.phase==='VOTING')&&me?.alive&&targets.length>0&&<div className="room"><label htmlFor="target">Nishonni tanlang</label><select id="target" value={targetId} onChange={e=>setTargetId(e.target.value)}>{targets.map(p=><option key={p.userId} value={p.userId}>{p.name}</option>)}</select>{game.phase==='NIGHT'&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(me.role??'')&&<button className="primary" disabled={busy} onClick={()=>void nightAction()}>Tungi harakat</button>}{(game.phase==='DAY'||game.phase==='VOTING')&&<button className="primary" disabled={busy} onClick={()=>void vote()}>Ovoz berish</button>}</div>}{game.phase==='DAY'&&<button disabled={busy||me?.userId!==userId} onClick={()=>void advance()}>Muhokamani yakunlash → Ovoz berish</button>}{game.phase==='NIGHT'&&<p className="muted">Tungi rollar o‘z harakatlarini yuborgach, kunduzgi bosqich avtomatik boshlanadi.</p>}<div className="roomlist">{game.players?.map(p=><div className="room" key={p.userId}><b>{p.name??p.userId}</b><span>{p.alive?'Tirik':'Chiqarilgan'} {p.role?'· '+p.role:''}</span></div>)}</div></>}<button onClick={()=>void refreshGame()} disabled={busy}>Holatni yangilash</button></>}</section>}
- {tab==='profile'&&<section className="empty"><h2>Profil</h2><b>Demo Player</b><p>Telegram autentifikatsiyasi keyingi bosqichda ulanadi.</p><p>Tangalar: {wallet}</p></section>}
- {tab==='leaderboard'&&<section className="empty"><h2>Reyting</h2><p>Reyting API mavjud. Natijalar o‘yin statistikasi to‘liq yozilgach hisoblanadi.</p></section>}
- {tab==='pro'&&<section className="empty"><h2>PRO imkoniyatlar</h2><p>Yopiq xonalar, maxsus rollar va turnirlar admin sozlamasiga qarab PRO bo‘lishi mumkin.</p><p>Demo to‘lov tizimi ulanmagan.</p></section>}
- <nav>{nav('home','Bosh sahifa')}{nav('rooms','Xonalar')}{nav('profile','Profil')}{nav('leaderboard','Reyting')}</nav><footer>MAFIA PLATFORM <span>V0.2.0 · GAMEPLAY DEMO</span></footer>
- </main>;
+type View = 'home' | 'rooms';
+const API = import.meta.env.VITE_API_URL;
+type Room = { id:string; title:string; visibility:string; status:string; playerCount:number; maxPlayers:number };
+
+export default function App() {
+  const [view,setView] = useState<View>('home');
+  const [mobileMenu,setMobileMenu] = useState(false);
+  const [rooms,setRooms] = useState<Room[]>([]);
+  const [loading,setLoading] = useState(false);
+  const [notice,setNotice] = useState('');
+  async function openRooms() {
+    setView('rooms'); setMobileMenu(false); setNotice('');
+    if (!API) { setNotice('O‘yin serveri hali ulanmagan. Saytning dizayn va sahifalari tayyor.'); return; }
+    setLoading(true);
+    try { const response=await fetch(API+'/api/v1/rooms'); if(!response.ok) throw new Error('Xonalarni yuklab bo‘lmadi'); setRooms(await response.json()); }
+    catch { setNotice('Server bilan aloqa yo‘q. Keyinroq qayta urinib ko‘ring.'); }
+    finally { setLoading(false); }
+  }
+  function goHome(){setView('home');setMobileMenu(false);window.scrollTo({top:0,behavior:'smooth'});}
+  return <main className="site">
+    <header className="topbar">
+      <button className="brand" onClick={goHome} aria-label="Mafia Platform bosh sahifa"><span className="brand-mark">M</span><span>MAFIA<span className="brand-light"> PLATFORM</span></span></button>
+      <nav className={mobileMenu?'nav-links open':'nav-links'}>
+        <button onClick={goHome}>Bosh sahifa</button><a href="#features" onClick={()=>setMobileMenu(false)}>Imkoniyatlar</a><a href="#how" onClick={()=>setMobileMenu(false)}>Qanday o‘ynaladi</a>
+        <button className="nav-cta" onClick={()=>void openRooms()}>O‘yinga kirish <ArrowRight size={16}/></button>
+      </nav>
+      <button className="menu-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Menyuni ochish">{mobileMenu?<X/>:<Menu/>}</button>
+    </header>
+
+    {view==='home' ? <>
+      <section className="hero">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="live-dot"/> ONLAYN MAFIA JAMOASI</div>
+          <h1>Haqiqatni top.<br/><em>Yolg‘onni fosh et.</em></h1>
+          <p className="hero-text">Do‘stlaring bilan birga o‘yna, rollarni sir saqla va kimga ishonishni o‘zing hal qil.</p>
+          <div className="hero-actions"><button className="button-primary" onClick={()=>void openRooms()}><Swords size={18}/> O‘yinni boshlash <ArrowRight size={17}/></button><a className="button-quiet" href="#how">Qanday o‘ynaladi <ArrowRight size={16}/></a></div>
+          <div className="hero-meta"><span><Users size={15}/> 6–20 o‘yinchi</span><span><Shield size={15}/> Maxfiy rollar</span><span><Zap size={15}/> Strategiya</span></div>
+        </div>
+        <div className="hero-art" aria-label="Mafia Platform o‘yin kartasi">
+          <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
+          <div className="game-card">
+            <div className="card-top"><span>MAFIA NIGHT</span><span className="card-status"><i/> LIVE GAME</span></div>
+            <div className="card-emblem"><span>♠</span></div>
+            <div className="card-title">ISHONCH —<br/><b>ENG KATTA QUROL.</b></div>
+            <div className="card-bottom"><span>ROOM #001</span><span>06 / 20 PLAYERS</span></div>
+          </div>
+          <div className="floating-tag tag-top"><span className="tag-icon">♟</span><span><b>Maxfiy rol</b><small>Faqat sizga ko‘rinadi</small></span></div>
+          <div className="floating-tag tag-bottom"><span className="tag-icon red">☾</span><span><b>Tun boshlandi</b><small>Harakat qilish vaqti</small></span></div>
+        </div>
+      </section>
+
+      <section className="trust-strip"><span>STRATEGIYA</span><i/><span>PSIXOLOGIYA</span><i/><span>JAMOA</span><i/><span>RAQOBAT</span></section>
+
+      <section className="section" id="features">
+        <div className="section-heading"><div><div className="eyebrow">PLATFORM IMKONIYATLARI</div><h2>O‘yin bundan <em>kattaroq.</em></h2></div><p>Oddiy xona emas — o‘yin, do‘stlar va raqobat bir joyda.</p></div>
+        <div className="feature-grid">
+          <article className="feature-card"><div className="feature-icon"><Users/></div><h3>Jamoaviy o‘yin</h3><p>6 dan 20 nafargacha o‘yinchi bilan bitta xonada uchrashing.</p><span>01 / MULTIPLAYER</span></article>
+          <article className="feature-card"><div className="feature-icon"><Shield/></div><h3>Maxfiy rollar</h3><p>Mafiya, doktor, detektiv va boshqa rollar bilan strategiya tuzing.</p><span>02 / ROLES</span></article>
+          <article className="feature-card"><div className="feature-icon"><Trophy/></div><h3>Reyting va yutuqlar</h3><p>G‘alabalaringizni jamlang va eng kuchli o‘yinchilar qatoriga chiqing.</p><span>03 / RANKING</span></article>
+          <article className="feature-card"><div className="feature-icon"><Mic2/></div><h3>Ovozli muloqot</h3><p>Jamoa bilan gaplashing va muhokamada o‘z fikringizni himoya qiling.</p><span>04 / VOICE</span></article>
+        </div>
+      </section>
+
+      <section className="how-section" id="how"><div className="how-copy"><div className="eyebrow">O‘YIN QOIDASI</div><h2>Bir tun.<br/><em>Ming gumon.</em></h2><p>Har bir o‘yinchi maxfiy rol oladi. Tun payti maxsus rollar harakat qiladi, kunduz esa hamma muhokama qilib, ovoz beradi.</p><button className="button-primary" onClick={()=>void openRooms()}>Xonalarni ko‘rish <ArrowRight size={17}/></button></div><div className="steps"><div className="step"><b>01</b><div><h3>Xonaga qo‘shil</h3><p>Do‘stlaring bilan xona tanla yoki yangisini yarat.</p></div></div><div className="step"><b>02</b><div><h3>Rolingni sir saqla</h3><p>Har bir rolning o‘z vazifasi va maxsus harakati bor.</p></div></div><div className="step"><b>03</b><div><h3>Ovoz ber va g‘alaba qil</h3><p>Shubhalan, tahlil qil va jamoangni g‘alabaga olib bor.</p></div></div></div></section>
+
+      <section className="final-cta"><div><div className="eyebrow">SENING NAVBATING</div><h2>Kimga <em>ishonasan?</em></h2><p>O‘yin boshlanishiga bir qadam qoldi.</p></div><button className="button-primary" onClick={()=>void openRooms()}>O‘yinga qo‘shilish <ArrowRight size={17}/></button></section>
+    </> : <section className="rooms-page"><button className="back-link" onClick={goHome}>← Bosh sahifaga</button><div className="eyebrow">MAFIA PLATFORM / LOBBY</div><h1>O‘yin <em>xonalari</em></h1><p className="rooms-intro">Ochiq xonalarni tanlang va o‘yinga qo‘shiling.</p>{notice&&<div className="notice">{notice}</div>}{loading&&<div className="empty-state">Xonalar yuklanmoqda...</div>}{!loading&&rooms.length===0&&<div className="empty-state"><Lock size={26}/><b>Hozircha ochiq xonalar ko‘rinmayapti</b><span>O‘yin serveri ulangach, faol xonalar shu yerda chiqadi.</span></div>}{rooms.map(room=><article className="room-card" key={room.id}><div><span className="room-label">{room.visibility==='PUBLIC'?'OCHIQ XONA':'YOPIQ XONA'}</span><h3>{room.title}</h3><p>{room.playerCount} / {room.maxPlayers} o‘yinchi · {room.status==='WAITING'?'Kutmoqda':'O‘yin davom etmoqda'}</p></div><button disabled={room.status!=='WAITING'} onClick={()=>setNotice('Xonaga kirish avtorizatsiya integratsiyasidan keyin yoqiladi.')}>Kirish <ArrowRight size={15}/></button></article>)}</section>}
+
+    <footer className="footer"><button className="brand" onClick={goHome}><span className="brand-mark">M</span><span>MAFIA<span className="brand-light"> PLATFORM</span></span></button><span>STRATEGIYA · ISHONCH · PSIXOLOGIYA</span><small>© 2026 MAFIA PLATFORM</small></footer>
+  </main>;
 }
