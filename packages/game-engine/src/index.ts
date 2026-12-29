@@ -39,3 +39,5 @@ function shuffle<T>(items: T[]): T[] {
   }
   return result;
 }
+
+export * from './expert-mode.js';
