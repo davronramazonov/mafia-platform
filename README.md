@@ -1,30 +1,30 @@
 # Mafia Platform
 
-Telegram Mafia game platform monorepo: Telegram bot, Mini App, Fastify API, game engine, admin dashboard, and database schema.
+Lightweight, responsive Mafia game website built with React, Vite, and TypeScript. The repository is a monorepo; the current first release target is the web frontend.
 
-## Implemented in the current demo scaffold
-- Mobile-first dark Mini App home screen with Home, Rooms, and Profile views.
-- Fastify API health/readiness endpoints.
-- Demo room listing, room creation, and room joining endpoints.
-- Server-side demo feature-access checks: FREE, PRO_ONLY, TEMPORARILY_FREE, DISABLED.
-- Admin demo endpoints to change feature access, grant/revoke PRO, and inspect audit events.
-- Admin dashboard UI for feature monetization and manual PRO management.
-- Telegram bot `/start` and `/help` commands.
-- Game-engine helpers for role distribution, assignment, phase transitions, and win checks.
-- Prisma schema for users, feature access, subscriptions, and admin audit logs.
-- Docker Compose for local PostgreSQL and Redis.
+## Web frontend
+- Responsive landing page for desktop and mobile.
+- Feature overview and simple game instructions.
+- Lobby screen prepared to read rooms from the API when configured.
+- Dark graphite and burgundy visual identity.
+- No database, Redis, voice, payment SDK, or heavy runtime dependency is required to build the website itself.
 
-## Stack
-Node.js 20+, TypeScript, Fastify, grammY, React, Vite, PostgreSQL, Prisma, Redis.
+## Deploy to Vercel
+The repository includes a root `vercel.json` configured for the web workspace.
 
-## Quick start
-1. `npm install`
-2. API: `npm run dev:api`
-3. Mini App: `npm run dev:web`
-4. Admin demo: `npm run dev:admin`
-5. Bot: set `BOT_TOKEN` as an environment secret, then `npm run dev:bot`.
+1. Import `davronramazonov/mafia-platform` into Vercel.
+2. Keep the project Root Directory as the repository root.
+3. Vercel uses `npm install`, runs `npm run build --workspace=@mafia/web`, and serves `apps/web/dist`.
+4. Deploy.
 
-See [docs/demo-setup.md](docs/demo-setup.md) for details.
+Optional environment variable:
+- `VITE_API_URL`: public base URL of the API, only when the backend is deployed. Without it, the website and landing page still build and run; live rooms remain unavailable until the API is connected.
 
-## Important
-This is an early demo scaffold, not a production-ready released game. Demo API data is held in memory and resets on restart. Prisma is not yet connected to API persistence. Telegram Web App authentication, real-time multiplayer game orchestration, real voice chat, payment processing, secure production admin authentication, and hosting deployment remain to be implemented. The admin demo header is not safe for public deployment.
+## Local development
+```bash
+npm install
+npm run dev:web
+```
+
+## Project status
+This is the first lightweight web release, not a finished production multiplayer game. The web landing page and lobby shell are implemented. Real user authentication, persistent rooms, complete game orchestration, Socket.IO multiplayer, voice, payments, and production moderation still need implementation. Do not expose the existing demo admin API to the public internet.
