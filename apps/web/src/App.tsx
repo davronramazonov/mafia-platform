@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Shield, Users, Mic2, Trophy, Crown, Menu, X, Swords, Lock, Zap } from 'lucide-react';
+import { ArrowRight, Shield, Users, Mic2, Trophy, Menu, X, Swords, Lock, Zap } from 'lucide-react';
 
 type View = 'home' | 'rooms';
 const API = import.meta.env.VITE_API_URL;
@@ -61,6 +61,16 @@ export default function App() {
           <article className="feature-card"><div className="feature-icon"><Shield/></div><h3>Maxfiy rollar</h3><p>Mafiya, doktor, detektiv va boshqa rollar bilan strategiya tuzing.</p><span>02 / ROLES</span></article>
           <article className="feature-card"><div className="feature-icon"><Trophy/></div><h3>Reyting va yutuqlar</h3><p>G‘alabalaringizni jamlang va eng kuchli o‘yinchilar qatoriga chiqing.</p><span>03 / RANKING</span></article>
           <article className="feature-card"><div className="feature-icon"><Mic2/></div><h3>Ovozli muloqot</h3><p>Jamoa bilan gaplashing va muhokamada o‘z fikringizni himoya qiling.</p><span>04 / VOICE</span></article>
+        </div>
+      </section>
+
+      <section className="characters-section" id="characters">
+        <div className="section-heading"><div><div className="eyebrow">O‘YIN QAHRAMONLARI</div><h2>Har birining <em>o‘z siri bor.</em></h2></div><p>Rollarni tanib ol. Ammo kimning kimligini hech qachon oldindan bilmaysan.</p></div>
+        <div className="character-grid">
+          <article className="character-card character-mafia"><div className="character-art"><div className="character-halo"/><div className="character-body"/><div className="character-head"><i className="character-hat"/><i className="character-face"/><i className="character-mask"/></div><span className="character-mark">♠</span></div><div className="character-info"><span>01 / QORONG‘U TOMON</span><h3>Mafiya</h3><p>Tunda yashirin harakat qiladi.</p></div></article>
+          <article className="character-card character-detective"><div className="character-art"><div className="character-halo"/><div className="character-body"/><div className="character-head"><i className="character-hat"/><i className="character-face"/><i className="character-mask"/></div><span className="character-mark">⌕</span></div><div className="character-info"><span>02 / IZQUVAR</span><h3>Detektiv</h3><p>Shubhali o‘yinchilarni tekshiradi.</p></div></article>
+          <article className="character-card character-doctor"><div className="character-art"><div className="character-halo"/><div className="character-body"/><div className="character-head"><i className="character-hat"/><i className="character-face"/><i className="character-mask"/></div><span className="character-mark">＋</span></div><div className="character-info"><span>03 / HIMOYA</span><h3>Doktor</h3><p>Bir o‘yinchini xavfdan saqlaydi.</p></div></article>
+          <article className="character-card character-citizen"><div className="character-art"><div className="character-halo"/><div className="character-body"/><div className="character-head"><i className="character-hat"/><i className="character-face"/><i className="character-mask"/></div><span className="character-mark">✦</span></div><div className="character-info"><span>04 / SHAHAR</span><h3>Fuqaro</h3><p>Muhokama va ovoz bilan haqiqatni izlaydi.</p></div></article>
         </div>
       </section>
 
