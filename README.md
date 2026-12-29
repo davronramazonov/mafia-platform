@@ -17,8 +17,15 @@ The repository includes a root `vercel.json` configured for the web workspace.
 3. Vercel uses `npm install`, runs `npm run build --workspace=@mafia/web`, and serves `apps/web/dist`.
 4. Deploy.
 
-Optional environment variable:
-- `VITE_API_URL`: public base URL of the API, only when the backend is deployed. Without it, the website and landing page still build and run; live rooms remain unavailable until the API is connected.
+Environment variables:
+- `VITE_API_URL`: public base URL of the API. Without it, the web app cannot create or join live rooms.
+- `CORS_ORIGIN`: comma-separated exact frontend origins allowed by the API, e.g. `https://your-site.vercel.app`.
+- `MAFIA_ADMIN_TOKEN`: long random secret used as `Authorization: Bearer <token>` for admin routes. Admin routes reject all requests when this is unset.
+
+API safety:
+- API requests are rate-limited to 120 requests per IP per minute.
+- CORS is deny-by-default until `CORS_ORIGIN` is configured.
+- Do not use demo identities or the in-memory store for a public production launch.
 
 ## Local development
 ```bash
@@ -27,4 +34,13 @@ npm run dev:web
 ```
 
 ## Project status
-This is the first lightweight web release, not a finished production multiplayer game. The web landing page and lobby shell are implemented. Real user authentication, persistent rooms, complete game orchestration, Socket.IO multiplayer, voice, payments, and production moderation still need implementation. Do not expose the existing demo admin API to the public internet.
+This repository is still a development MVP, not a production-ready multiplayer platform. The API currently stores users, rooms, games, wallets, and reports in process memory; a restart clears them. The current client still contains sample rooms and simulated game screens. Real identity/authentication, database persistence, real-time multiplayer, complete UI-to-API game flows, voice, payment provider integration, and production moderation remain unfinished. Never deploy the API publicly until authenticated identity and persistent storage are implemented and tested.
+
+## API checks
+```bash
+npm run test --workspace=@mafia/api
+npm run build --workspace=@mafia/api
+npm run build --workspace=@mafia/web
+```
+
+The API rule tests cover role allocation for 6–20 players, mafia-count validation, Bully immunity, Detective-to-Sheriff intel, and Sheriff ammunition.
