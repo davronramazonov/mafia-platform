@@ -44,3 +44,8 @@ npm run build --workspace=@mafia/web
 ```
 
 The API rule tests cover role allocation for 6–20 players, mafia-count validation, Bully immunity, Detective-to-Sheriff intel, and Sheriff ammunition.
+
+
+## Deployment
+
+The web client is configured for GitHub Pages at `https://davronramazonov.github.io/mafia-platform/`. The Pages workflow builds `apps/web` and publishes its `dist` output on pushes to `main`.
