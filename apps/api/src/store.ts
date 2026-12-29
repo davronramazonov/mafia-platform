@@ -1,5 +1,12 @@
 import type { RoomSummary } from '@mafia/shared';
 
+export interface ExpertRoomSettings {
+  enabled: boolean;
+  mafiaCount?: number;
+  sheriffBullets: number;
+  bullyVoteImmunity: boolean;
+  sheriffSeesDetectiveTarget: boolean;
+}
 export interface DemoUser {
   id: string;
   telegramId: string;
@@ -17,8 +24,8 @@ export interface DemoRoom extends RoomSummary {
   hostId: string;
   password?: string;
   players: string[];
+  expertSettings: ExpertRoomSettings;
 }
-
 export const users: DemoUser[] = [
   { id: 'u_demo', telegramId: '1000001', displayName: 'Demo Player', isPro: false, proUntil: null },
   { id: 'u_pro', telegramId: '1000002', displayName: 'PRO Player', isPro: true, proUntil: null }
@@ -32,12 +39,17 @@ export const features: FeatureSetting[] = [
   { featureKey: 'gifts', title: 'Sovg‘alar', mode: 'FREE', freeUntil: null }
 ];
 export const rooms: DemoRoom[] = [
-  { id: 'room_demo', title: 'Kechki Mafia', visibility: 'PUBLIC', status: 'WAITING', playerCount: 3, maxPlayers: 10, hostId: 'u_demo', players: ['u_demo', 'u_pro', 'guest_3'] }
+  { id: 'room_demo', title: 'Kechki Mafia', visibility: 'PUBLIC', status: 'WAITING', playerCount: 3, maxPlayers: 10, hostId: 'u_demo', players: ['u_demo', 'u_pro', 'guest_3'], expertSettings: { enabled: false, sheriffBullets: 3, bullyVoteImmunity: true, sheriffSeesDetectiveTarget: true } }
 ];
 export const audit: Array<{ id: string; adminId: string; target: string; action: string; at: string }> = [];
 export const hasPro = (user: DemoUser) => user.isPro && (!user.proUntil || new Date(user.proUntil).getTime() > Date.now());
-
-export interface DemoGame { id:string; roomId:string; phase:'LOBBY'|'NIGHT'|'DAY'|'VOTING'|'FINISHED'; day:number; players:Array<{userId:string;role:string;alive:boolean}>; votes:Record<string,string>; winner:string|null; log:string[]; nightActions:Record<string,{action:string;targetId:string}>; }
+export interface DemoGame {
+ id:string; roomId:string; phase:'LOBBY'|'NIGHT'|'DAY'|'VOTING'|'FINISHED'; day:number;
+ players:Array<{userId:string;role:string;alive:boolean; sheriffBullets?:number; bullyImmunityAvailable?:boolean}>;
+ votes:Record<string,string>; winner:string|null; log:string[];
+ nightActions:Record<string,{action:string;targetId:string}>;
+ expertSettings?: ExpertRoomSettings;
+}
 export const games:DemoGame[]=[];
 export const friendships:Array<{from:string;to:string;status:'PENDING'|'ACCEPTED'}>=[];
 export const reports:Array<{id:string;from:string;target:string;reason:string;status:'OPEN'|'RESOLVED'}>=[];
