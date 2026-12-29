@@ -15,6 +15,6 @@ export default function RoleCharacterGallery(){
  return <section className="role-gallery">
   <div className="role-gallery-heading"><span className="home-section-kicker">THE PEOPLE OF THE CITY</span><h2>Har bir rolning <em>o‘z qiyofasi.</em></h2><p>Personajni tanlang va uning 3D ko‘rinishini tomosha qiling.</p></div>
   <div className="role-gallery-tabs">{roles.map(role=><button key={role.id} type="button" className={active===role.id?'active':''} onClick={()=>setActive(role.id)}>{role.name}</button>)}</div>
-  <div className="role-gallery-stage"><div className="role-gallery-model"><MafiaCharacter3D key={active} role={active}/></div><div className="role-gallery-copy"><span>CHARACTER PROFILE</span><h3>{selected.name}</h3><p>{selected.description}</p><small>3D CHARACTER PREVIEW · ASSET SOURCE PENDING VERIFICATION</small></div></div>
+  <div className="role-gallery-stage"><div className="role-gallery-model"><MafiaCharacter3D key={active} role={active}/></div><div className="role-gallery-copy"><span>CHARACTER PROFILE</span><h3>{selected.name}</h3><p>{selected.description}</p><small>REALISTIC 3D MODEL · CC0 1.0</small></div></div>
  </section>;
 }
