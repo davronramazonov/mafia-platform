@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { getFactionWinner, secureShuffle } from './game-engine.js';
+import { getFactionWinner, getUniqueVoteLeader, secureShuffle } from './game-engine.js';
 import { buildExpertRoleAllocation, getDefaultMafiaCount, resolveExpertVote, spendSheriffBullet } from './expert-mode.js';
 import { audit, features, hasPro, rooms, users, games, friendships, reports, wallets, giftCatalog, transactions } from './store.js';
 
@@ -48,10 +48,14 @@ export async function registerRoutes(app:FastifyInstance){
   const actors=g.players.filter(p=>p.alive&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role));
   const submitted=actors.filter(p=>g.nightActions[p.userId]);
   if(submitted.length===actors.length){
-    const kill=Object.values(g.nightActions).find(a=>a.action==='KILL'||a.action==='SHOOT');
-    const heal=Object.values(g.nightActions).find(a=>a.action==='HEAL');
-    if(kill&&kill.targetId!==heal?.targetId){const victim=g.players.find(p=>p.userId===kill.targetId);if(victim)victim.alive=false;g.log.push('Tun: bir o‘yinchi chiqarildi.');}
-    else g.log.push('Tun: barcha o‘yinchilar omon qoldi.');
+    const actions=Object.values(g.nightActions);
+    const mafiaTargetId=getUniqueVoteLeader(actions.filter(a=>a.action==='KILL').map(a=>a.targetId));
+    const sheriffTargetId=actions.find(a=>a.action==='SHOOT')?.targetId;
+    const healTargetId=actions.find(a=>a.action==='HEAL')?.targetId;
+    const attackTargets=[...new Set([mafiaTargetId,sheriffTargetId].filter((id):id is string=>!!id))];
+    let casualties=0;
+    for(const targetId of attackTargets){if(targetId!==healTargetId){const victim=g.players.find(p=>p.userId===targetId);if(victim?.alive){victim.alive=false;casualties++;}}}
+    g.log.push(casualties?'Tun: hujum natijasida o‘yinchi(lar) chiqarildi.':'Tun: barcha o‘yinchilar omon qoldi.');
     g.nightActions={};winCheck(g);if(!g.winner)g.phase='DAY';
     result={...result,nightResolved:true,phase:g.phase,winner:g.winner};
   }
@@ -67,9 +71,8 @@ export async function registerRoutes(app:FastifyInstance){
   const alive=g.players.filter(x=>x.alive),count=Object.keys(g.votes).length;
   const submittedVotes=count;
   if(count>=alive.length){
-    const tally:Record<string,number>={};Object.values(g.votes).forEach(id=>tally[id]=(tally[id]??0)+1);
-    const max=Math.max(...Object.values(tally));const leaders=Object.keys(tally).filter(id=>tally[id]===max);
-    if(leaders.length===1){const out=g.players.find(x=>x.userId===leaders[0]);if(out){const resolution=resolveExpertVote(out.userId,out.role as any,!!out.bullyImmunityAvailable,{bullyVoteImmunity:!!g.expertSettings?.bullyVoteImmunity});if(resolution.bullyImmunityUsed){out.bullyImmunityAvailable=false;g.log.push('Bezori bir martalik himoyasidan foydalandi va o‘yinda qoldi.');}else{out.alive=false;g.log.push('Ovoz berish yakunlandi: o‘yinchi chiqarildi.');}}}
+    const leader=getUniqueVoteLeader(Object.values(g.votes));
+    if(leader){const out=g.players.find(x=>x.userId===leader);if(out){const resolution=resolveExpertVote(out.userId,out.role as any,!!out.bullyImmunityAvailable,{bullyVoteImmunity:!!g.expertSettings?.bullyVoteImmunity});if(resolution.bullyImmunityUsed){out.bullyImmunityAvailable=false;g.log.push('Bezori bir martalik himoyasidan foydalandi va o‘yinda qoldi.');}else{out.alive=false;g.log.push('Ovoz berish yakunlandi: o‘yinchi chiqarildi.');}}}
     else g.log.push('Ovozlar teng bo‘ldi. Hech kim chiqarilmadi.');
     g.votes={};winCheck(g);if(!g.winner){g.phase='NIGHT';g.day++;g.nightActions={};}
   }
