@@ -66,6 +66,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
           });
           return;
         }
+        root.dataset.modelState = 'ready';
         model = gltf.scene;
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
@@ -89,7 +90,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
       undefined,
       (error) => {
         console.error('Mafia 3D model could not be loaded:', error);
-        root.dataset.modelError = 'true';
+        root.dataset.modelState = 'unavailable';
       },
     );
 
