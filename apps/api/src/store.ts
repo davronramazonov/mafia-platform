@@ -33,7 +33,7 @@ export const users: DemoUser[] = [
 export const features: FeatureSetting[] = [
   { featureKey: 'create_room', title: 'Xona yaratish', mode: 'FREE', freeUntil: null },
   { featureKey: 'private_rooms', title: 'Yopiq xonalar', mode: 'PRO_ONLY', freeUntil: null },
-  { featureKey: 'custom_roles', title: 'Maxsus rollar', mode: 'PRO_ONLY', freeUntil: null },
+  { featureKey: 'custom_roles', title: 'Maxsus rollar', mode: 'FREE', freeUntil: null },
   { featureKey: 'voice_chat', title: 'Ovozli chat', mode: 'FREE', freeUntil: null },
   { featureKey: 'tournaments', title: 'Turnirlar', mode: 'PRO_ONLY', freeUntil: null },
   { featureKey: 'gifts', title: 'Sovg‘alar', mode: 'FREE', freeUntil: null }
