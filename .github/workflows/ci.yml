@@ -16,5 +16,7 @@ jobs:
       - run: npm install
       - name: Build web
         run: npm run build --workspace=@mafia/web
+      - name: Test API rules
+        run: npm run test --workspace=@mafia/api
       - name: Build API
         run: npm run build --workspace=@mafia/api
