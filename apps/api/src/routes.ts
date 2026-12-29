@@ -36,6 +36,7 @@ export async function registerRoutes(app:FastifyInstance){
   else if(role==='DETECTIVE'||role==='SHERIFF')kind='CHECK';
   else return reply.code(403).send({error:'ROLE_CANNOT_ACT'});
   g.nightActions[actor.userId]={action:kind,targetId:target.userId};
+  for(const bot of g.players.filter(p=>p.alive&&p.userId.startsWith('bot_')&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role)&&!g.nightActions[p.userId])){const choices=g.players.filter(p=>p.alive&&p.userId!==bot.userId);if(choices.length){const pick=choices[Math.floor(Math.random()*choices.length)];g.nightActions[bot.userId]={action:bot.role==='MAFIA'||bot.role==='DON'?'KILL':bot.role==='DOCTOR'?'HEAL':'CHECK',targetId:pick.userId};}}
   let result:any={ok:true,submitted:true};
   if(kind==='CHECK')result={...result,targetId:target.userId,isMafia:target.role==='MAFIA'||target.role==='DON'};
   const actors=g.players.filter(p=>p.alive&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role));
