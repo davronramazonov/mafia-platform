@@ -4,8 +4,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 type Props = { compact?: boolean };
 
-// CC0 human character model; the model and embedded PBR textures are served as a GLB.
-const HUMAN_MODEL = 'https://mint.gg/free-3d-models/download/man-in-black-suit.glb';
+// CC0 1.0 model: Mint, "Gangster in Pinstripe Suit" (18,724 triangles).
+const MODEL_URL = 'https://mint.gg/free-3d-models/download/gangster-in-pinstripe-suit.glb';
 
 export default function MafiaCharacter3D({ compact = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -15,55 +15,46 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     if (!root) return;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-    camera.position.set(0, 0.55, 4.25);
-    camera.lookAt(0, 0.35, 0);
+    const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
+    camera.position.set(0, 1.48, 6.1);
+    camera.lookAt(0, 1.25, 0);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
     renderer.setSize(root.clientWidth, root.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     renderer.shadowMap.enabled = true;
     root.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xcbd8ef, 0x1b1018, 2.1));
-    const key = new THREE.DirectionalLight(0xffe2c7, 3.4);
-    key.position.set(2.8, 5, 5);
+    scene.add(new THREE.HemisphereLight(0xdce5ff, 0x21131a, 2.25));
+    const key = new THREE.DirectionalLight(0xffe1c6, 3.6);
+    key.position.set(3.5, 5, 6);
     key.castShadow = true;
     scene.add(key);
-    const rim = new THREE.PointLight(0xa83c5b, 24, 11);
-    rim.position.set(-2.5, 1.2, -2);
-    scene.add(rim);
-    const blue = new THREE.PointLight(0x547bdb, 13, 10);
-    blue.position.set(2, -0.5, 1);
-    scene.add(blue);
+    const warmRim = new THREE.PointLight(0xb44d69, 26, 12);
+    warmRim.position.set(-3, 1.8, -2);
+    scene.add(warmRim);
+    const coolRim = new THREE.PointLight(0x668bff, 18, 10);
+    coolRim.position.set(3, 0, -1);
+    scene.add(coolRim);
 
     const stage = new THREE.Group();
     scene.add(stage);
 
-    // A restrained gold fedora accessory gives the realistic model its mafia identity.
-    const hatMaterial = new THREE.MeshStandardMaterial({ color: 0x10131c, roughness: 0.42, metalness: 0.18 });
-    const bandMaterial = new THREE.MeshStandardMaterial({ color: 0xc69b58, roughness: 0.3, metalness: 0.7 });
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.045, 48), hatMaterial);
-    brim.scale.z = 0.76;
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.27, 40), hatMaterial);
-    crown.position.y = 0.14;
-    crown.scale.z = 0.78;
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.302, 0.302, 0.035, 40), bandMaterial);
-    band.position.y = 0.045;
-    band.scale.z = 0.78;
-    const hat = new THREE.Group();
-    hat.add(brim, crown, band);
-    hat.visible = false;
-    stage.add(hat);
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.12, 0.012, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0xc69a52, transparent: true, opacity: 0.62 }),
+    );
+    halo.position.set(0, 1.65, -0.75);
+    halo.rotation.x = Math.PI * 0.12;
+    stage.add(halo);
 
-    const loader = new GLTFLoader();
-    let model: THREE.Group | null = null;
     let disposed = false;
-    loader.load(
-      HUMAN_MODEL,
+    let model: THREE.Object3D | undefined;
+    new GLTFLoader().load(
+      MODEL_URL,
       (gltf) => {
         if (disposed) {
           gltf.scene.traverse((obj) => {
@@ -78,38 +69,29 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
         model = gltf.scene;
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
-        const scale = 2.55 / Math.max(size.y, 0.001);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const targetHeight = compact ? 3.65 : 4.1;
+        const scale = targetHeight / Math.max(size.y, 0.001);
         model.scale.setScalar(scale);
-        model.position.y = -1.18 - bounds.min.y * scale;
+        model.position.set(-center.x * scale, -bounds.min.y * scale - 0.12, -center.z * scale);
         model.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
             obj.castShadow = true;
             obj.receiveShadow = true;
             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
             mats.forEach((mat) => {
-              if ('envMapIntensity' in mat) (mat as THREE.MeshStandardMaterial).envMapIntensity = 0.8;
+              if ('envMapIntensity' in mat) (mat as THREE.MeshStandardMaterial).envMapIntensity = 1.1;
             });
           }
         });
         stage.add(model);
-        // Model is scaled to a 2.55-unit height; place the fedora above the head.
-        hat.position.set(0, 1.39, 0.015);
-        hat.visible = true;
       },
       undefined,
-      () => {
-        if (!disposed) root.dataset.modelState = 'unavailable';
+      (error) => {
+        console.error('Mafia 3D model could not be loaded:', error);
+        root.dataset.modelError = 'true';
       },
     );
-
-    // Soft atmospheric halo behind the real human model.
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(1.05, 0.009, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0xc69b58, transparent: true, opacity: 0.52 }),
-    );
-    halo.position.set(0, 0.35, -0.75);
-    halo.rotation.x = Math.PI * 0.22;
-    stage.add(halo);
 
     const resize = () => {
       const width = Math.max(root.clientWidth, 1);
@@ -125,9 +107,9 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
     const animate = () => {
       frame = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      stage.position.y = Math.sin(t * 0.8) * 0.018;
-      stage.rotation.y = Math.sin(t * 0.28) * 0.055;
-      hat.rotation.y = Math.sin(t * 0.28) * 0.055;
+      stage.position.y = Math.sin(t * 0.8) * 0.025;
+      stage.rotation.y = Math.sin(t * 0.25) * 0.045;
+      halo.rotation.z = t * 0.08;
       renderer.render(scene, camera);
     };
     animate();
@@ -146,7 +128,7 @@ export default function MafiaCharacter3D({ compact = false }: Props) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [compact]);
 
   return <div className={compact ? 'mafia-3d mafia-3d-compact' : 'mafia-3d'} ref={host} aria-label="Realistik 3D mafiya personaji" role="img" />;
 }
