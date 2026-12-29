@@ -68,7 +68,7 @@ export function buildExpertRoleAllocation(settings: ExpertSettings): RoleAllocat
   validateExpertSettings(settings);
   const mafia = settings.mafiaCount ?? getDefaultMafiaCount(settings.playerCount);
   const allocation: RoleAllocation = {
-    MAFIA: mafia - 1,
+    MAFIA: mafia >= 2 ? mafia - 1 : 1,
     DON: mafia >= 2 ? 1 : 0,
     DOCTOR: 1,
     DETECTIVE: 1,
