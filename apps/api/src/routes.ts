@@ -64,6 +64,7 @@ export async function registerRoutes(app:FastifyInstance){
   if(g.votes[p.userId])return reply.code(409).send({error:'VOTE_ALREADY_SUBMITTED',message:'Siz ovoz berib bo‘lgansiz'});
   g.phase='VOTING';g.votes[p.userId]=t.userId;
   const alive=g.players.filter(x=>x.alive),count=Object.keys(g.votes).length;
+  const submittedVotes=count;
   if(count>=alive.length){
     const tally:Record<string,number>={};Object.values(g.votes).forEach(id=>tally[id]=(tally[id]??0)+1);
     const max=Math.max(...Object.values(tally));const leaders=Object.keys(tally).filter(id=>tally[id]===max);
@@ -71,7 +72,7 @@ export async function registerRoutes(app:FastifyInstance){
     else g.log.push('Ovozlar teng bo‘ldi. Hech kim chiqarilmadi.');
     g.votes={};winCheck(g);if(!g.winner){g.phase='NIGHT';g.day++;g.nightActions={};}
   }
-  return {ok:true,votes:Object.keys(g.votes).length,required:alive.length,phase:g.phase,winner:g.winner};
+  return {ok:true,votes:submittedVotes,required:alive.length,phase:g.phase,winner:g.winner};
  });
  app.post<{Params:{gameId:string};Body:{userId:string}}>('/api/v1/games/:gameId/advance',async(req,reply)=>{
   const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});
@@ -89,7 +90,7 @@ export async function registerRoutes(app:FastifyInstance){
  app.post<{Body:{userId:string;giftId:string;to:string}}>('/api/v1/economy/gift',async(req,reply)=>{const gift=giftCatalog.find(x=>x.id===req.body.giftId);if(!gift)return reply.code(404).send({error:'GIFT_NOT_FOUND'});const balance=wallets[req.body.userId]??0;if(balance<gift.price)return reply.code(400).send({error:'INSUFFICIENT_COINS'});wallets[req.body.userId]=balance-gift.price;transactions.unshift({id:'tx_'+Date.now(),userId:req.body.userId,kind:'GIFT:'+gift.id,amount:-gift.price,createdAt:new Date().toISOString()});return {ok:true,balance:wallets[req.body.userId]};});
  app.get('/api/v1/admin/features',async(req,reply)=>{if(!isAdmin(req))return reply.code(401).send({error:'ADMIN_REQUIRED'});return features;});
  app.patch<{Params:{featureKey:string};Body:{mode?:'FREE'|'PRO_ONLY'|'TEMPORARILY_FREE'|'DISABLED';freeUntil?:string|null}}>('/api/v1/admin/features/:featureKey',async(req,reply)=>{if(!isAdmin(req))return reply.code(401).send({error:'ADMIN_REQUIRED'});const f=features.find(x=>x.featureKey===req.params.featureKey);if(!f)return reply.code(404).send({error:'FEATURE_NOT_FOUND'});if(req.body?.mode)f.mode=req.body.mode;if('freeUntil'in(req.body??{}))f.freeUntil=req.body.freeUntil??null;audit.unshift({id:String(Date.now()),adminId:'demo-admin',target:f.featureKey,action:'feature:'+f.mode,at:new Date().toISOString()});return f;});
- app.post<{Params:{userId:string};Body:{days?:number|null;pro?:boolean}}>('/api/v1/admin/users/:userId/pro',async(req,reply)=>{if(!isAdmin(req))return reply.code(401).send({error:'ADMIN_REQUIRED'});const u=users.find(x=>x.id===req.params.userId);if(!u)return reply.code(404).send({error:'USER_NOT_FOUND'});u.isPro=req.body?.pro!==false;u.proUntil=u.isPro&&req.body?.days?new Date(Date.now()+req.body.days*86400000).toISOString():null;audit.unshift({id:String(Date.now()),adminId:'demo-admin',target:u.id,action:u.isPro?'grant-pro':'revoke-pro',at:new Date().toISOString()});return u;});
+ app.post<{Params:{userId:string};Body:{days?:number|null;pro?:boolean}}>('/api/v1/admin/users/:userId/pro',async(req,reply)=>{if(!isAdmin(req))return reply.code(401).send({error:'ADMIN_REQUIRED'});const u=users.find(x=>x.id===req.params.userId);if(!u)return reply.code(404).send({error:'USER_NOT_FOUND'});const days=req.body?.days;if(req.body?.pro!==false&&days!==undefined&&days!==null&&(!Number.isInteger(days)||days<1||days>3650))return reply.code(400).send({error:'INVALID_PRO_DURATION',message:'PRO muddati 1–3650 kun oralig‘ida butun son bo‘lishi kerak'});u.isPro=req.body?.pro!==false;u.proUntil=u.isPro&&days?new Date(Date.now()+days*86400000).toISOString():null;audit.unshift({id:String(Date.now()),adminId:'demo-admin',target:u.id,action:u.isPro?'grant-pro':'revoke-pro',at:new Date().toISOString()});return u;});
  app.get('/api/v1/admin/audit',async(req,reply)=>{if(!isAdmin(req))return reply.code(401).send({error:'ADMIN_REQUIRED'});return audit;});
  app.get('/api/v1/admin/reports',async(req,reply)=>{if(!isAdmin(req))return reply.code(401).send({error:'ADMIN_REQUIRED'});return reports;});
  app.post<{Params:{reportId:string}}>('/api/v1/admin/reports/:reportId/resolve',async(req,reply)=>{if(!isAdmin(req))return reply.code(401).send({error:'ADMIN_REQUIRED'});const r=reports.find(x=>x.id===req.params.reportId);if(!r)return reply.code(404).send({error:'REPORT_NOT_FOUND'});r.status='RESOLVED';return r;});
