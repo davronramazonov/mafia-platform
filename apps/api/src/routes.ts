@@ -2,9 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import { buildExpertRoleAllocation, getDefaultMafiaCount, resolveExpertVote, spendSheriffBullet } from './expert-mode.js';
 import { audit, features, hasPro, rooms, users, games, friendships, reports, wallets, giftCatalog, transactions } from './store.js';
 
-const isAdmin=(request:any)=>request.headers['x-demo-admin']==='mafia-demo-admin';
+const isAdmin=(request:any)=>{const token=process.env.MAFIA_ADMIN_TOKEN;return !!token&&request.headers.authorization===`Bearer ${token}`;};
 const currentUser=(id?:string)=>users.find(u=>u.id===(id??'u_demo'))??users[0];
-function allowed(userId:string,key:string){const f=features.find(x=>x.featureKey===key);const u=currentUser(userId);if(!f||f.mode==='DISABLED')return false;if(f.mode==='FREE')return true;if(f.mode==='TEMPORARILY_FREE')return !f.freeUntil||new Date(f.freeUntil).getTime()>Date.now()||hasPro(u);return hasPro(u);}
+function allowed(userId:string,key:string){const f=features.find(x=>x.featureKey===key);const u=currentUser(userId);if(!f||f.mode==='DISABLED')return false;if(f.mode==='FREE')return true;if(f.mode==='TEMPORARILY_FREE')return (!!f.freeUntil&&new Date(f.freeUntil).getTime()>Date.now())||hasPro(u);return hasPro(u);}
 function safeRoom(room:any){const {password,players,...rest}=room;return {...rest,players:players.map((id:string)=>({id,name:currentUser(id).displayName??id}))};}
 function roleSet(n:number,expert?:any){const roles:string[]=[];if(expert?.enabled){const counts=buildExpertRoleAllocation({playerCount:n,mafiaCount:expert.mafiaCount,sheriffBullets:expert.sheriffBullets,bullyVoteImmunity:expert.bullyVoteImmunity,sheriffSeesDetectiveTarget:expert.sheriffSeesDetectiveTarget});for(const [role,count] of Object.entries(counts))for(let i=0;i<count;i++)roles.push(role);}else{const mafia=Math.max(1,Math.floor(n/4));roles.push(...Array(mafia).fill('MAFIA'),'DOCTOR','DETECTIVE',...Array(n-mafia-2).fill('CITIZEN'));}for(let i=roles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]];}return roles;}
 function winCheck(game:any){const alive=game.players.filter((p:any)=>p.alive);const mafia=alive.filter((p:any)=>p.role==='MAFIA'||p.role==='DON').length;if(!mafia)game.winner='CITIZENS';else if(mafia>=alive.length-mafia)game.winner='MAFIA';if(game.winner)game.phase='FINISHED';}
@@ -28,9 +28,11 @@ export async function registerRoutes(app:FastifyInstance){
  app.get<{Params:{gameId:string};Querystring:{userId?:string}}>('/api/v1/games/:gameId',async(req,reply)=>{const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});const viewer=g.players.find(p=>p.userId===req.query.userId);const {nightActions,...publicGame}=g;return {...publicGame,nightActions:req.query.userId&&nightActions[req.query.userId]?{[req.query.userId]:nightActions[req.query.userId]}:{},players:g.players.map(p=>({userId:p.userId,name:currentUser(p.userId).displayName,alive:p.alive,role:p.userId===req.query.userId||g.phase==='FINISHED'?p.role:undefined,sheriffBullets:p.userId===req.query.userId&&p.role==='SHERIFF'?p.sheriffBullets:undefined})),sheriffIntel:viewer?.role==='SHERIFF'&&g.sheriffIntel?.day===g.day?g.sheriffIntel:undefined,votes:Object.keys(g.votes).length};});
  app.post<{Params:{gameId:string};Body:{userId:string;targetId:string;action?:'SHOOT'|'CHECK'|'KILL'|'HEAL'|'PASS'}}>('/api/v1/games/:gameId/action',async(req,reply)=>{
   const g=games.find(x=>x.id===req.params.gameId);if(!g)return reply.code(404).send({error:'GAME_NOT_FOUND'});
-  const actor=g.players.find(p=>p.userId===req.body.userId),target=g.players.find(p=>p.userId===req.body.targetId);
+  const actor=g.players.find(p=>p.userId===req.body.userId);
+  const isPass=actor?.role==='SHERIFF'&&req.body.action==='PASS';
+  const target=isPass?undefined:g.players.find(p=>p.userId===req.body.targetId);
   if(g.phase!=='NIGHT')return reply.code(409).send({error:'NOT_NIGHT'});
-  if(!actor?.alive||!target?.alive||actor.userId===target.userId)return reply.code(400).send({error:'INVALID_PLAYER'});
+  if(!actor?.alive||(!isPass&&(!target?.alive||actor.userId===target?.userId)))return reply.code(400).send({error:'INVALID_PLAYER'});
   if(g.nightActions[actor.userId])return reply.code(409).send({error:'ACTION_ALREADY_SUBMITTED'});
   const role=actor.role;let kind='';
   if(role==='MAFIA'||role==='DON'){if(target.role==='MAFIA'||target.role==='DON')return reply.code(400).send({error:'INVALID_TARGET'});kind='KILL';}
@@ -38,10 +40,10 @@ export async function registerRoutes(app:FastifyInstance){
   else if(role==='DETECTIVE')kind='CHECK';
   else if(role==='SHERIFF'){if(req.body.action==='PASS')kind='PASS';else if(req.body.action==='SHOOT'){if((actor.sheriffBullets??0)<=0)return reply.code(409).send({error:'NO_BULLETS',message:'Mirshabning o‘qlari tugagan'});actor.sheriffBullets=spendSheriffBullet(actor.sheriffBullets??0);kind='SHOOT';}else return reply.code(400).send({error:'SHOOT_ACTION_REQUIRED'});}
   else return reply.code(403).send({error:'ROLE_CANNOT_ACT'});
-  g.nightActions[actor.userId]={action:kind,targetId:target.userId};
+  g.nightActions[actor.userId]={action:kind,targetId:target?.userId??''};
   for(const bot of g.players.filter(p=>p.alive&&p.userId.startsWith('bot_')&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role)&&!g.nightActions[p.userId])){const choices=g.players.filter(p=>p.alive&&p.userId!==bot.userId);if(choices.length){const pick=choices[Math.floor(Math.random()*choices.length)];g.nightActions[bot.userId]={action:bot.role==='MAFIA'||bot.role==='DON'?'KILL':bot.role==='DOCTOR'?'HEAL':'CHECK',targetId:pick.userId};if(bot.role==='DETECTIVE'&&g.expertSettings?.sheriffSeesDetectiveTarget)g.sheriffIntel={checkedPlayerId:pick.userId,day:g.day};}}
   let result:any={ok:true,submitted:true};
-  if(kind==='CHECK'){result={...result,targetId:target.userId,isMafia:target.role==='MAFIA'||target.role==='DON'};if(role==='DETECTIVE'&&g.expertSettings?.sheriffSeesDetectiveTarget){g.sheriffIntel={checkedPlayerId:target.userId,day:g.day};}}
+  if(kind==='CHECK'){result={...result,targetId:target!.userId,isMafia:target!.role==='MAFIA'||target!.role==='DON'};if(role==='DETECTIVE'&&g.expertSettings?.sheriffSeesDetectiveTarget){g.sheriffIntel={checkedPlayerId:target.userId,day:g.day};}}
   const actors=g.players.filter(p=>p.alive&&['MAFIA','DON','DOCTOR','DETECTIVE','SHERIFF'].includes(p.role));
   const submitted=actors.filter(p=>g.nightActions[p.userId]);
   if(submitted.length===actors.length){
@@ -59,6 +61,7 @@ export async function registerRoutes(app:FastifyInstance){
   if(g.phase!=='DAY'&&g.phase!=='VOTING')return reply.code(409).send({error:'VOTING_CLOSED'});
   const p=g.players.find(x=>x.userId===req.body.userId),t=g.players.find(x=>x.userId===req.body.targetId);
   if(!p?.alive||!t?.alive||p.userId===t.userId)return reply.code(400).send({error:'INVALID_VOTE'});
+  if(g.votes[p.userId])return reply.code(409).send({error:'VOTE_ALREADY_SUBMITTED',message:'Siz ovoz berib bo‘lgansiz'});
   g.phase='VOTING';g.votes[p.userId]=t.userId;
   const alive=g.players.filter(x=>x.alive),count=Object.keys(g.votes).length;
   if(count>=alive.length){
