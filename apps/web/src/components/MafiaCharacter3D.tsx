@@ -7,13 +7,13 @@ type Props = { compact?: boolean; role?: CharacterRole };
 
 // Role-specific realistic GLB models; each source asset is CC0.
 const ROLE_MODELS: Record<CharacterRole, string> = {
-  don: 'https://mint.gg/free-3d-models/download/old-man-in-suit.glb',
-  mafia: 'https://mint.gg/free-3d-models/download/gangster-in-pinstripe-suit.glb',
-  doctor: 'https://mint.gg/free-3d-models/download/male-doctor-character.glb',
-  detective: 'https://mint.gg/free-3d-models/download/detective.glb',
-  sheriff: 'https://mint.gg/free-3d-models/download/police-officer-character.glb',
-  bully: 'https://mint.gg/free-3d-models/download/security-guard-character.glb',
-  citizen: 'https://mint.gg/free-3d-models/download/man-in-business-suit.glb',
+  don: '/models/characters/don.glb',
+  mafia: '/models/characters/mafia.glb',
+  doctor: '/models/characters/doctor.glb',
+  detective: '/models/characters/detective.glb',
+  sheriff: '/models/characters/sheriff.glb',
+  bully: '/models/characters/bully.glb',
+  citizen: '/models/characters/citizen.glb',
 };
 
 export default function MafiaCharacter3D({ compact = false, role = 'don' }: Props) {
