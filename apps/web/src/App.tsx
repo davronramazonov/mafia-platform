@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import MafiaCharacter3D from './components/MafiaCharacter3D';
 import RoleCharacterGallery from './components/RoleCharacterGallery';
+import ShadowCityHub from './components/ShadowCityHub';
 import {ArrowLeft,ArrowRight,Check,Clock3,Eye,Menu,Moon,Plus,QrCode,Shield,Swords,Trophy,Users,Volume2,VolumeX,X,Sun,ClipboardList,Medal,Landmark,UserRound,Crown,Flame,Orbit,Bird,Search,Star,Skull} from 'lucide-react';
 const API=import.meta.env.VITE_API_URL as string|undefined;
 type Screen='home'|'lobby'|'rating'|'night'|'detective';
@@ -13,7 +14,7 @@ export default function App(){
  function go(s:Screen){setScreen(s);setNotice('');setMenu(false);window.scrollTo({top:0,behavior:'smooth'})}
  async function loadRooms(){if(!API)return;setLoadingRooms(true);try{const response=await fetch(API+'/api/v1/rooms');if(!response.ok)throw new Error('Xonalar yuklanmadi');const data=await response.json();setLiveRooms(Array.isArray(data)?data.filter((r:LobbyRoom)=>r.status==='WAITING'):[]);}catch(e){setNotice(e instanceof Error?e.message:'Server bilan aloqa yo‘q');}finally{setLoadingRooms(false);}}
  useEffect(()=>{void loadRooms();},[]);
- async function joinRoom(roomId:string){if(!API){const room=localRooms.find(r=>r.id===roomId);if(room){if(room.playerCount>=room.maxPlayers){setNotice('Xona to‘la.');return;}setLocalRooms(current=>current.map(r=>r.id===roomId?{...r,playerCount:r.playerCount+1}:r));setNotice('Demo xona ichiga qo‘shildingiz. Bu vaqtinchalik brauzer rejimi.');}else setNotice('Bu xona serverda mavjud emas.');return;}setJoiningRoom(roomId);try{const response=await fetch(API+'/api/v1/rooms/'+encodeURIComponent(roomId)+'/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});const data=await response.json();if(!response.ok)throw new Error(data.message||data.error||'Xonaga kirib bo‘lmadi');setNotice('Xonaga muvaffaqiyatli qo‘shildingiz: '+data.room.title);await loadRooms();}catch(e){setNotice(e instanceof Error?e.message:'Server bilan aloqa yo‘q');}finally{setJoiningRoom('');}}
+ async function joinRoom(roomId:string){const localRoom=localRooms.find(r=>r.id===roomId);if(localRoom){if(localRoom.playerCount>=localRoom.maxPlayers){setNotice('Xona to‘la.');return;}setLocalRooms(current=>current.map(r=>r.id===roomId?{...r,playerCount:r.playerCount+1}:r));setNotice('Demo xona ichiga qo‘shildingiz. Bu vaqtinchalik brauzer rejimi.');return;}if(!API){setNotice('Bu xona serverda mavjud emas.');return;}setJoiningRoom(roomId);try{const response=await fetch(API+'/api/v1/rooms/'+encodeURIComponent(roomId)+'/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});const data=await response.json();if(!response.ok)throw new Error(data.message||data.error||'Xonaga kirib bo‘lmadi');setNotice('Xonaga muvaffaqiyatli qo‘shildingiz: '+data.room.title);await loadRooms();}catch(e){setNotice(e instanceof Error?e.message:'Server bilan aloqa yo‘q');}finally{setJoiningRoom('');}}
  const defaultMafia=maxPlayers<=8?1:maxPlayers<=11?2:maxPlayers<=12?3:maxPlayers<=16?4:5;
  const chosenMafia=maxPlayers===20?mafiaCount:defaultMafia;
  const rolePreview=[['Mafiya',chosenMafia>=2?chosenMafia-1:1],['Don',chosenMafia>=2?1:0],['Doktor',1],['Izquvar',1],['Mirshab',1],['Bezori',1],['Tinch aholi',Math.max(0,maxPlayers-chosenMafia-4)]] as const;
@@ -32,14 +33,8 @@ export default function App(){
   <div className="home-hero-art"><div className="home-art-vignette"/><div className="home-art-frame"><MafiaCharacter3D/></div><div className="home-art-caption"><span>01 / THE DON</span><b>SHADOWS<br/>OF THE CITY</b><small>HE TRUSTS NO ONE.</small></div><div className="home-art-stamp">M<br/><small>FAMILY</small></div></div>
  </section>
  <div className="home-divider"><span>STRATEGIYA</span><i/><span>ISHONCH</span><i/><span>XRONIKA</span><i/><span>SIR</span></div>
- <section className="home-intro"><div><span className="home-section-kicker">WELCOME TO THE UNDERWORLD</span><h2>Bu yerda har bir<br/><em>qaror iz qoldiradi.</em></h2></div><p>Oddiy chat emas. Bu — psixologiya, kuzatuv, ittifoq va xiyonatga asoslangan ko‘p o‘yinchili mafiya tajribasi.</p></section>
+ <ShadowCityHub onNavigate={go}/>
  <RoleCharacterGallery/>
- <section className="home-feature-grid">
-  <article><span>01</span><Shield/><h3>Yashirin rollar</h3><p>Kim do‘st, kim dushman? Har bir o‘yin o‘z sirini yashiradi.</p></article>
-  <article><span>02</span><Users/><h3>Jonli uchrashuv</h3><p>6 dan 20 tagacha o‘yinchi bitta shahar taqdiri uchun kurashadi.</p></article>
-  <article><span>03</span><Moon/><h3>Tun va kunduz</h3><p>Har bir bosqichda vaziyat o‘zgaradi. Vaqtni va so‘zlarni to‘g‘ri tanla.</p></article>
-  <article><span>04</span><Trophy/><h3>Obro‘ va oilalar</h3><p>Natijalaring bilan nom qozon, jamoang bilan yuqoriga ko‘taril.</p></article>
- </section>
  <section className="home-final"><div><span className="home-section-kicker">YOUR TABLE IS WAITING</span><h2>Shahar seni<br/><em>kutmoqda.</em></h2><p>O‘yin boshlanishi uchun bitta qaror kifoya.</p></div><button className="home-primary" onClick={()=>go('lobby')}>LOBБIYGA O‘TISH <ArrowRight/></button></section>
  </div>}
  {screen==='lobby'&&<div className="lobby-screen">

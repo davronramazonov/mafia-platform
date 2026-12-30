@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomVisibility {
+  PUBLIC
+  PRIVATE
+  PASSWORD
+}
+
+enum RoomStatus {
+  WAITING
+  IN_PROGRESS
+  FINISHED
+}
+
+enum MatchPhase {
+  ROLE_ASSIGNMENT
+  NIGHT
+  DAY
+  VOTING
+  FINISHED
+}
+
+enum MatchWinner {
+  MAFIA
+  CITIZENS
+}
+
+enum EventVisibility {
+  PUBLIC
+  PRIVATE
+  ADMIN
+}
+
+model User {
+  id              String         @id @default(cuid())
+  telegramId      String?        @unique
+  email           String?        @unique
+  displayName     String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  profile         PlayerProfile?
+  hostedRooms     Room[]         @relation("RoomHost")
+  roomMemberships RoomMember[]
+  matchPlayers    MatchPlayer[]
+}
+
+model PlayerProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  level       Int      @default(1)
+  xp          Int      @default(0)
+  reputation  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Room {
+  id              String         @id @default(cuid())
+  title           String
+  visibility      RoomVisibility @default(PUBLIC)
+  status          RoomStatus     @default(WAITING)
+  maxPlayers      Int
+  hostId          String
+  passwordHash    String?
+  expertSettings  Json?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  host            User           @relation("RoomHost", fields: [hostId], references: [id])
+  members         RoomMember[]
+  matches         Match[]
+  @@index([status, visibility, createdAt])
+  @@index([hostId])
+}
+
+model RoomMember {
+  id        String   @id @default(cuid())
+  roomId    String
+  userId    String
+  isReady   Boolean  @default(false)
+  joinedAt  DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([roomId, userId])
+  @@index([userId, joinedAt])
+}
+
+model Match {
+  id             String       @id @default(cuid())
+  roomId         String
+  phase          MatchPhase   @default(ROLE_ASSIGNMENT)
+  day            Int          @default(1)
+  winner         MatchWinner?
+  rulesetVersion String
+  startedAt      DateTime     @default(now())
+  finishedAt     DateTime?
+  room           Room         @relation(fields: [roomId], references: [id])
+  players        MatchPlayer[]
+  events         MatchEvent[]
+  actions        MatchAction[]
+  votes          MatchVote[]
+  @@index([roomId, startedAt])
+  @@index([phase, startedAt])
+}
+
+model MatchPlayer {
+  id                   String        @id @default(cuid())
+  matchId              String
+  userId               String
+  role                 String
+  alive                Boolean       @default(true)
+  sheriffBullets       Int           @default(0)
+  bullyImmunity        Boolean       @default(false)
+  joinedAt             DateTime      @default(now())
+  match                Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user                 User          @relation(fields: [userId], references: [id])
+  actions              MatchAction[] @relation("ActionActor")
+  targetedActions      MatchAction[] @relation("ActionTarget")
+  votesCast            MatchVote[]   @relation("VoteActor")
+  votesReceived        MatchVote[]   @relation("VoteTarget")
+  @@unique([matchId, userId])
+  @@index([matchId, alive])
+}
+
+model MatchAction {
+  id             String       @id @default(cuid())
+  matchId        String
+  actorPlayerId  String
+  targetPlayerId String?
+  actionType     String
+  phase          MatchPhase
+  day            Int
+  createdAt      DateTime     @default(now())
+  match          Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  actor          MatchPlayer  @relation("ActionActor", fields: [actorPlayerId], references: [id], onDelete: Cascade)
+  target         MatchPlayer? @relation("ActionTarget", fields: [targetPlayerId], references: [id], onDelete: SetNull)
+  @@unique([matchId, actorPlayerId, phase, day])
+  @@index([matchId, phase, day])
+}
+
+model MatchVote {
+  id             String      @id @default(cuid())
+  matchId        String
+  voterPlayerId  String
+  targetPlayerId String
+  day            Int
+  createdAt      DateTime    @default(now())
+  match          Match       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  voter          MatchPlayer @relation("VoteActor", fields: [voterPlayerId], references: [id], onDelete: Cascade)
+  target         MatchPlayer @relation("VoteTarget", fields: [targetPlayerId], references: [id], onDelete: Cascade)
+  @@unique([matchId, voterPlayerId, day])
+  @@index([matchId, day, targetPlayerId])
+}
+
+model MatchEvent {
+  id          String          @id @default(cuid())
+  matchId     String
+  eventType   String
+  visibility  EventVisibility @default(PUBLIC)
+  payload     Json
+  createdAt   DateTime        @default(now())
+  match       Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  @@index([matchId, createdAt])
+}

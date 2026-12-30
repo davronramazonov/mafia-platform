@@ -6,16 +6,21 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
-    "test": "tsx --test src/*.test.ts"
+    "test": "tsx --test src/*.test.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "fastify": "^5.2.1",
     "@fastify/cors": "^10.0.2",
-    "@fastify/rate-limit": "^10.2.1"
+    "@fastify/rate-limit": "^10.2.1",
+    "@prisma/client": "^6.5.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
     "tsx": "^4.19.3",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "prisma": "^6.5.0"
   }
 }

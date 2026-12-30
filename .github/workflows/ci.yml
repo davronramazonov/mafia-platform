@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
   pull_request:
     branches: [main]
 jobs:
@@ -13,6 +13,10 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Validate database schema
+        run: npx prisma validate --schema=apps/api/prisma/schema.prisma
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/shadow_city
       - name: Build web
         run: npm run build --workspace=@mafia/web
       - name: Test API rules

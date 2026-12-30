@@ -7,13 +7,13 @@ type Props = { compact?: boolean; role?: CharacterRole };
 
 // Role-specific realistic GLB models; each source asset is CC0.
 const ROLE_MODELS: Record<CharacterRole, string> = {
-  don: 'https://mint.gg/free-3d-models/download/old-man-in-suit.glb',
-  mafia: 'https://mint.gg/free-3d-models/download/gangster-in-pinstripe-suit.glb',
-  doctor: 'https://mint.gg/free-3d-models/download/male-doctor-character.glb',
-  detective: 'https://mint.gg/free-3d-models/download/detective.glb',
-  sheriff: 'https://mint.gg/free-3d-models/download/police-officer-character.glb',
-  bully: 'https://mint.gg/free-3d-models/download/security-guard-character.glb',
-  citizen: 'https://mint.gg/free-3d-models/download/man-in-business-suit.glb',
+  don: '/models/characters/don.glb',
+  mafia: '/models/characters/mafia.glb',
+  doctor: '/models/characters/doctor.glb',
+  detective: '/models/characters/detective.glb',
+  sheriff: '/models/characters/sheriff.glb',
+  bully: '/models/characters/bully.glb',
+  citizen: '/models/characters/citizen.glb',
 };
 
 export default function MafiaCharacter3D({ compact = false, role = 'don' }: Props) {
@@ -176,55 +176,14 @@ export default function MafiaCharacter3D({ compact = false, role = 'don' }: Prop
     );
     stage.add(dust);
 
-    // Always render a locally generated character first. The remote GLB is optional,
-    // so a blocked CDN/CORS request never leaves the stage empty.
-    const fallback = new THREE.Group();
-    const suitMat = new THREE.MeshStandardMaterial({ color: 0x17191f, roughness: 0.58 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c8, roughness: 0.72 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0x9b6d54, roughness: 0.82 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x171313, roughness: 0.9 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xb88a4a, metalness: 0.72, roughness: 0.3 });
-    const makeMesh = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number, parent = fallback) => {
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      parent.add(mesh);
-      return mesh;
-    };
-    // Legs and polished shoes
-    for (const x of [-0.23, 0.23]) {
-      makeMesh(new THREE.CylinderGeometry(0.13, 0.15, 0.92, 16), suitMat, x, 0.63, 0);
-      makeMesh(new THREE.BoxGeometry(0.25, 0.13, 0.43), hairMat, x, 0.13, 0.12);
-    }
-    // Tailored jacket, shirt, tie and shoulders
-    makeMesh(new THREE.CylinderGeometry(0.43, 0.34, 1.08, 24), suitMat, 0, 1.72, 0);
-    makeMesh(new THREE.BoxGeometry(0.38, 0.75, 0.08), shirtMat, 0, 1.78, 0.32);
-    const tie = makeMesh(new THREE.ConeGeometry(0.085, 0.57, 4), new THREE.MeshStandardMaterial({ color: 0x6d202b, roughness: 0.5 }), 0, 1.73, 0.39);
-    tie.rotation.z = Math.PI;
-    for (const side of [-1, 1]) {
-      const arm = makeMesh(new THREE.CylinderGeometry(0.12, 0.105, 0.92, 16), suitMat, side * 0.49, 1.78, 0.01);
-      arm.rotation.z = side * -0.16;
-      makeMesh(new THREE.SphereGeometry(0.12, 16, 12), skinMat, side * 0.54, 1.25, 0.02);
-      const lapel = makeMesh(new THREE.ConeGeometry(0.13, 0.48, 3), shirtMat, side * 0.15, 2.04, 0.34);
-      lapel.rotation.z = side * -0.42;
-    }
-    makeMesh(new THREE.CylinderGeometry(0.11, 0.11, 0.2, 16), skinMat, 0, 2.31, 0);
-    makeMesh(new THREE.SphereGeometry(0.31, 24, 20), skinMat, 0, 2.66, 0);
-    makeMesh(new THREE.SphereGeometry(0.315, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat, 0, 2.76, -0.025);
-    // Brow, eyes and moustache give the fallback a clear noir character silhouette.
-    for (const x of [-0.105, 0.105]) {
-      makeMesh(new THREE.SphereGeometry(0.025, 10, 8), hairMat, x, 2.68, 0.275);
-      const brow = makeMesh(new THREE.BoxGeometry(0.09, 0.025, 0.025), hairMat, x, 2.735, 0.27);
-      brow.rotation.z = x < 0 ? 0.12 : -0.12;
-    }
-    makeMesh(new THREE.BoxGeometry(0.2, 0.045, 0.06), hairMat, 0, 2.55, 0.28);
-    // Small gold pocket square and jacket buttons
-    makeMesh(new THREE.BoxGeometry(0.12, 0.07, 0.025), goldMat, -0.25, 1.98, 0.31);
-    for (const y of [1.7, 1.48]) makeMesh(new THREE.SphereGeometry(0.025, 8, 8), goldMat, 0.1, y, 0.365);
-    fallback.position.y = 0.16;
-    stage.add(fallback);
-    root.dataset.modelState = 'fallback';
+    // Do not display a fake low-poly stand-in: show an explicit loading state
+    // until the selected realistic GLB has loaded successfully.
+    root.dataset.modelState = 'loading';
+    const status = document.createElement('div');
+    status.className = 'mafia-model-status';
+    status.textContent = '3D PERSONAJ YUKLANMOQDA…';
+    status.style.cssText = 'position:absolute;inset:auto 12px 14px;text-align:center;color:#d8b77c;font:600 11px/1.4 sans-serif;letter-spacing:.14em;pointer-events:none';
+    root.appendChild(status);
 
     const loader = new GLTFLoader();
     loader.load(
@@ -241,7 +200,7 @@ export default function MafiaCharacter3D({ compact = false, role = 'don' }: Prop
           return;
         }
 
-        stage.remove(fallback);
+        status.remove();
         model = gltf.scene;
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
@@ -274,7 +233,8 @@ export default function MafiaCharacter3D({ compact = false, role = 'don' }: Prop
       undefined,
       (error) => {
         console.error('Mafia 3D model could not be loaded:', error);
-        root.dataset.modelState = 'fallback';
+        root.dataset.modelState = 'error';
+        status.textContent = '3D MODEL YUKLANMADI';
       },
     );
 
